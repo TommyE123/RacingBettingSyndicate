@@ -117,6 +117,17 @@ if ! (cd "${frontend_dir}" && node -e '
     "'pnpm exec playwright install --with-deps chromium' in frontend/."
 fi
 
+# Playwright UI moves to a random port when its own is taken, without failing, so check first.
+if [ "${mode}" = ui ] && ! node -e '
+  const [port, host] = process.argv.slice(1);
+  const server = require("node:net").createServer();
+  server.once("error", (error) => { console.error(error.message); process.exit(1); });
+  server.listen(Number(port), host, () => server.close());
+' "${UI_PORT}" "${UI_HOST}"; then
+  setup_failed "Playwright UI cannot listen on ${UI_HOST}:${UI_PORT}." \
+    "Stop whatever is using the port, such as another UI mode run."
+fi
+
 export UI_E2E_ADMIN_USERNAME="${UI_E2E_ADMIN_USERNAME:-e2e-admin}"
 
 if [ -n "${UI_E2E_BASE_URL:-}" ]; then
