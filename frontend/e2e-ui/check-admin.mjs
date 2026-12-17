@@ -1,6 +1,7 @@
 // Checks, before Playwright starts, that the stack at UI_E2E_BASE_URL is up and that the test
 // admin can sign in, so run.sh can tell a setup failure (exit 3) from failing tests. The
-// password comes from the environment, never the command line.
+// password comes from the environment, never the command line. Exit 2 means nothing answered,
+// exit 1 means the admin could not sign in.
 const { UI_E2E_BASE_URL: baseUrl, UI_E2E_ADMIN_USERNAME: username, UI_E2E_ADMIN_PASSWORD: password } = process.env;
 
 try {
@@ -14,6 +15,7 @@ try {
     process.exitCode = 1;
   }
 } catch (error) {
-  console.error(`Could not reach ${baseUrl}: ${String(error.cause ?? error)}`);
-  process.exitCode = 1;
+  const cause = error.cause?.code ?? error.cause?.errors?.[0]?.code ?? error.message;
+  console.error(`Could not reach ${baseUrl}: ${cause}`);
+  process.exitCode = 2;
 }

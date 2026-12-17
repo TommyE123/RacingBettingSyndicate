@@ -11,13 +11,16 @@
 #
 # With UI_E2E_BASE_URL set (CI), the suite runs against a stack something else started. The
 # backend behind it must have started with an empty database and RBS_ADMIN_USERNAME and
-# RBS_ADMIN_PASSWORD equal to UI_E2E_ADMIN_USERNAME and UI_E2E_ADMIN_PASSWORD.
+# RBS_ADMIN_PASSWORD equal to UI_E2E_ADMIN_USERNAME and UI_E2E_ADMIN_PASSWORD. The suite creates
+# users and competitions and never deletes them, so the URL must be localhost, 127.0.0.1 or
+# [::1] unless UI_E2E_ALLOW_REMOTE=true. Never point it at a real deployment.
 #
 # Without it (development), the script starts the dev stack (docker-compose.yml plus
 # docker-compose.dev.yml, project racingbettingsyndicate-dev) with a throwaway database and a
 # generated admin password, runs the suite, prints the stack's logs on failure, and removes the
-# stack only if it started it. A lock stops a second such run from replacing the stack (and its
-# admin password) while the first is still using it.
+# stack afterwards. It refuses to start if that project already has containers, so it never
+# replaces a stack (and its admin password) that someone else is using. A lock stops a second
+# run from doing the same while the first is still using the stack.
 #
 # Exit codes: 0 all tests passed, 1 a test failed, 2 bad arguments, 3 environment setup failed.
 set -uo pipefail
@@ -101,6 +104,38 @@ acquire_lock() {
   echo "$$" >"${LOCK_DIR}/pid"
 }
 
+# The suite writes users and competitions it never removes, so only a local stack is a safe
+# target. Checks the host of UI_E2E_BASE_URL in plain bash, before any tool or Docker is needed.
+check_base_url_is_local() {
+  local url="$1" rest authority host
+  case "${url}" in
+    http://* | https://*) ;;
+    *) setup_failed "UI_E2E_BASE_URL must start with http:// or https://, not '${url}'." ;;
+  esac
+  rest="${url#*://}"
+  authority="${rest%%[/?#]*}"
+  authority="${authority##*@}"
+  case "${authority}" in
+    \[*) host="${authority%%]*}]" ;;
+    *) host="${authority%%:*}" ;;
+  esac
+  host="${host,,}"
+  case "${host}" in
+    localhost | 127.0.0.1 | "[::1]") return 0 ;;
+  esac
+  if [ "${UI_E2E_ALLOW_REMOTE:-}" = true ]; then
+    echo "Warning: UI_E2E_ALLOW_REMOTE=true, so the suite will create test data on ${host}." >&2
+    return 0
+  fi
+  setup_failed "UI_E2E_BASE_URL points at '${host}', which is not local. The suite creates users" \
+    "and competitions it never deletes. Use a throwaway local stack, or set" \
+    "UI_E2E_ALLOW_REMOTE=true if '${host}' is one."
+}
+
+if [ -n "${UI_E2E_BASE_URL:-}" ]; then
+  check_base_url_is_local "${UI_E2E_BASE_URL}"
+fi
+
 if ! command -v pnpm >/dev/null 2>&1; then
   setup_failed "pnpm is not installed. Install it with 'corepack enable' (see CLAUDE.md)."
 fi
@@ -145,9 +180,13 @@ else
   export UI_E2E_ADMIN_PASSWORD
   export RBS_ADMIN_USERNAME="${UI_E2E_ADMIN_USERNAME}"
   export RBS_ADMIN_PASSWORD="${UI_E2E_ADMIN_PASSWORD}"
-  if [ -z "$("${compose[@]}" ps --quiet --status running 2>/dev/null)" ]; then
-    started_stack=true
+  if [ -n "$("${compose[@]}" ps --all --quiet 2>/dev/null)" ]; then
+    setup_failed "the dev stack (project ${DEV_PROJECT}) already exists, and this run would" \
+      "recreate it with a new admin password. Remove it with" \
+      "'docker compose -p ${DEV_PROJECT} -f docker-compose.yml -f docker-compose.dev.yml down" \
+      "--volumes', or run against it with UI_E2E_BASE_URL and its admin credentials."
   fi
+  started_stack=true
   echo "Starting the dev stack (project ${DEV_PROJECT})"
   if ! "${compose[@]}" up --build --detach --wait; then
     "${compose[@]}" logs --no-color || true
@@ -158,7 +197,11 @@ fi
 
 # Check the stack and the test admin before Playwright starts, so a stack that is down or was
 # started with other credentials exits 3 rather than looking like failing tests.
-if ! node "${frontend_dir}/e2e-ui/check-admin.mjs"; then
+node "${frontend_dir}/e2e-ui/check-admin.mjs"
+admin_check=$?
+if [ "${admin_check}" -eq 2 ]; then
+  setup_failed "nothing answered at ${UI_E2E_BASE_URL}. Is the stack running?"
+elif [ "${admin_check}" -ne 0 ]; then
   setup_failed "the test admin '${UI_E2E_ADMIN_USERNAME}' could not sign in at ${UI_E2E_BASE_URL}." \
     "The backend must start with an empty database and RBS_ADMIN_USERNAME/RBS_ADMIN_PASSWORD" \
     "equal to UI_E2E_ADMIN_USERNAME/UI_E2E_ADMIN_PASSWORD."

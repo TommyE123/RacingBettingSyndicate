@@ -93,7 +93,9 @@ backend. One script, `frontend/e2e-ui/run.sh [scope] [mode]`, runs them in CI an
   to reach it from another machine, since anyone who can reach it can read the project's files.
   If port 9323 is already in use, the script exits 3.
 - **One run at a time** uses the dev stack: a second run started while one is active exits 3
-  rather than replacing the stack and its admin password.
+  rather than replacing the stack and its admin password. A run also exits 3 if the
+  `racingbettingsyndicate-dev` project already has containers, so it never recreates a stack
+  you started. Remove it first, or run against it with `UI_E2E_BASE_URL`.
 - **Exit codes**: 0 passed, 1 a test failed, 2 bad arguments, 3 the environment could not be
   set up (the stack did not start, or the test admin could not sign in).
 - **Test data** is synthetic. The backend starts with an empty, throwaway database and makes
@@ -107,7 +109,10 @@ backend. One script, `frontend/e2e-ui/run.sh [scope] [mode]`, runs them in CI an
   `ui-e2e-report` artifact when the suite fails.
 
 To run against a stack you started yourself, point the script at it and give it the admin it
-can use. That admin must be the stack's first admin, created in an empty database:
+can use. That admin must be the stack's first admin, created in an empty database. The suite
+creates users and competitions and never deletes them, so the script only accepts `localhost`,
+`127.0.0.1` or `[::1]` and exits 3 for any other host. Set `UI_E2E_ALLOW_REMOTE=true` only for a
+throwaway stack on another machine, never for a real deployment:
 
 ```bash
 UI_E2E_BASE_URL=http://localhost:3420 UI_E2E_ADMIN_USERNAME=admin \
