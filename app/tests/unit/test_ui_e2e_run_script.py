@@ -51,6 +51,23 @@ def test_non_local_base_url_is_refused(url):
     assert "UI_E2E_ALLOW_REMOTE" in result.stderr
 
 
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://evil.com\\@localhost:3420",
+        "http://localhost\\@evil.com",
+        "http://evil.com\t@localhost:3420",
+        "http://localhost :3420",
+        "http://localhost\n.evil.com",
+    ],
+)
+def test_url_the_browser_would_read_differently_is_refused(url):
+    result = _run(url)
+
+    assert result.returncode == EXIT_SETUP_FAILED
+    assert "must not contain spaces, control characters or backslashes" in result.stderr
+
+
 def test_base_url_without_http_scheme_is_refused():
     result = _run("ftp://localhost:3420")
 
@@ -71,7 +88,10 @@ def test_base_url_without_http_scheme_is_refused():
 def test_local_base_url_passes_the_guard(url):
     result = _run(url)
 
-    # Whatever stops the run later (missing tooling or no stack), it is not the guard.
+    # Whatever stops the run later (missing tooling or no stack), it is not the guard. A crash
+    # would exit 1, so this also checks the script got as far as a clean setup failure.
+    assert result.returncode == EXIT_SETUP_FAILED
+    assert "UI E2E setup failed" in result.stderr
     assert "is not local" not in result.stderr
     assert "must start with" not in result.stderr
 

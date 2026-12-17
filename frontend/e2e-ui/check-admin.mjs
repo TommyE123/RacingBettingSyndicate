@@ -9,6 +9,8 @@ try {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ username, password }),
+    // A host that drops packets would otherwise hang for minutes; a timeout counts as unreachable.
+    signal: AbortSignal.timeout(15_000),
   });
   if (!response.ok) {
     console.error(`Signing in as ${username} returned HTTP ${response.status}`);

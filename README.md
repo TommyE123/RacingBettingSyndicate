@@ -97,7 +97,8 @@ backend. One script, `frontend/e2e-ui/run.sh [scope] [mode]`, runs them in CI an
   `racingbettingsyndicate-dev` project already has containers, so it never recreates a stack
   you started. Remove it first, or run against it with `UI_E2E_BASE_URL`.
 - **Exit codes**: 0 passed, 1 a test failed, 2 bad arguments, 3 the environment could not be
-  set up (the stack did not start, or the test admin could not sign in).
+  set up: a missing tool, a non-local `UI_E2E_BASE_URL`, an existing dev stack, a held lock, a
+  stack that did not start or does not answer, or a test admin that could not sign in.
 - **Test data** is synthetic. The backend starts with an empty, throwaway database and makes
   its first admin from `RBS_ADMIN_USERNAME` and `RBS_ADMIN_PASSWORD`; the script or CI
   generates a new password for each run. Each test then creates its own users and

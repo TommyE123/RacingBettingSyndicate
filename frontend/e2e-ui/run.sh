@@ -112,6 +112,13 @@ check_base_url_is_local() {
     http://* | https://*) ;;
     *) setup_failed "UI_E2E_BASE_URL must start with http:// or https://, not '${url}'." ;;
   esac
+  # Node and Playwright parse the URL as a browser would: a backslash ends the host like a slash
+  # does, and tabs and newlines are dropped, so this simpler parser could read another host.
+  case "${url}" in
+    *[[:space:][:cntrl:]\\]*)
+      setup_failed "UI_E2E_BASE_URL must not contain spaces, control characters or backslashes."
+      ;;
+  esac
   rest="${url#*://}"
   authority="${rest%%[/?#]*}"
   authority="${authority##*@}"
@@ -119,7 +126,7 @@ check_base_url_is_local() {
     \[*) host="${authority%%]*}]" ;;
     *) host="${authority%%:*}" ;;
   esac
-  host="${host,,}"
+  host="$(printf %s "${host}" | tr "[:upper:]" "[:lower:]")"
   case "${host}" in
     localhost | 127.0.0.1 | "[::1]") return 0 ;;
   esac
