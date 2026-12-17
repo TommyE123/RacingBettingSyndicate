@@ -109,26 +109,26 @@ acquire_lock() {
 check_base_url_is_local() {
   local url="$1" rest authority host
   case "${url}" in
-    http://* | https://*) ;;
-    *) setup_failed "UI_E2E_BASE_URL must start with http:// or https://, not '${url}'." ;;
+  http://* | https://*) ;;
+  *) setup_failed "UI_E2E_BASE_URL must start with http:// or https://, not '${url}'." ;;
   esac
   # Node and Playwright parse the URL as a browser would: a backslash ends the host like a slash
   # does, and tabs and newlines are dropped, so this simpler parser could read another host.
   case "${url}" in
-    *[[:space:][:cntrl:]\\]*)
-      setup_failed "UI_E2E_BASE_URL must not contain spaces, control characters or backslashes."
-      ;;
+  *[[:space:][:cntrl:]\\]*)
+    setup_failed "UI_E2E_BASE_URL must not contain spaces, control characters or backslashes."
+    ;;
   esac
   rest="${url#*://}"
   authority="${rest%%[/?#]*}"
   authority="${authority##*@}"
   case "${authority}" in
-    \[*) host="${authority%%]*}]" ;;
-    *) host="${authority%%:*}" ;;
+  \[*) host="${authority%%]*}]" ;;
+  *) host="${authority%%:*}" ;;
   esac
   host="$(printf %s "${host}" | tr "[:upper:]" "[:lower:]")"
   case "${host}" in
-    localhost | 127.0.0.1 | "[::1]") return 0 ;;
+  localhost | 127.0.0.1 | "[::1]") return 0 ;;
   esac
   if [ "${UI_E2E_ALLOW_REMOTE:-}" = true ]; then
     echo "Warning: UI_E2E_ALLOW_REMOTE=true, so the suite will create test data on ${host}." >&2
