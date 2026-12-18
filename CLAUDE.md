@@ -37,6 +37,11 @@ and auditability matter more than speed.
   `pnpm-lock.yaml`. CI expects the frontend to define `test:coverage`, `lint` and `build` scripts
   and skips the frontend checks until `frontend/package-lock.json` exists; the kit has no such
   lockfile or `test:coverage` script, so those checks currently skip.
+- Browser demo (static export with a mock API, deployed to GitHub Pages by
+  `.github/workflows/demo-pages.yml` on each release), from `frontend/`: `pnpm build:demo`, then
+  `pnpm test:demo-e2e` (smoke test in `frontend/e2e-demo/`). It needs the same `pnpm install` and
+  Playwright Chromium as the UI E2E. When the UI calls a new API route, add it to
+  `frontend/src/demo/mock-api.ts`. See `docs/developer/demo.md`.
 - UI E2E (Playwright, specs in `frontend/e2e-ui/`): `bash frontend/e2e-ui/run.sh [scope] [mode]`,
   also the `RBS: Run UI E2E` VS Code task. Scopes: `smoke` (default), `full`, `auth`,
   `betslips`, `standings`, `admin`; modes: `headless` (default) or `ui` (Playwright UI on 9323).

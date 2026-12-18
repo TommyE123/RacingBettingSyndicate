@@ -9,6 +9,7 @@ import { ArrowLeftIcon } from '@phosphor-icons/react/dist/ssr/ArrowLeft';
 
 import { config } from '@/config';
 import { paths } from '@/paths';
+import { publicPath } from '@/lib/demo';
 
 export const metadata = { title: `Not found | ${config.site.name}` } satisfies Metadata;
 
@@ -20,7 +21,7 @@ export default function NotFound(): React.JSX.Element {
           <Box
             component="img"
             alt="Under development"
-            src="/assets/error-404.png"
+            src={publicPath('/assets/error-404.png')}
             sx={{ display: 'inline-block', height: 'auto', maxWidth: '100%', width: '400px' }}
           />
         </Box>

@@ -1,9 +1,11 @@
 import * as React from 'react';
 import type { Metadata, Viewport } from 'next';
+import dynamic from 'next/dynamic';
 
 import '@/styles/global.css';
 
 import { config } from '@/config';
+import { publicPath } from '@/lib/demo';
 import { UserProvider } from '@/contexts/user-context';
 import { LocalizationProvider } from '@/components/core/localization-provider';
 import { PwaProvider } from '@/components/core/pwa/pwa-provider';
@@ -15,8 +17,8 @@ export const metadata = {
   applicationName: config.site.name,
   // The manifest itself comes from src/app/manifest.ts; Next.js adds its <link> automatically.
   icons: {
-    icon: [{ url: '/favicon.ico' }, { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }],
-    apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+    icon: [{ url: publicPath('/favicon.ico') }, { url: publicPath('/icons/icon-192.png'), sizes: '192x192', type: 'image/png' }],
+    apple: [{ url: publicPath('/icons/apple-touch-icon.png'), sizes: '180x180', type: 'image/png' }],
   },
   // iOS ignores the manifest's display mode and name, so it needs these tags to open full screen.
   appleWebApp: { capable: true, title: config.site.shortName, statusBarStyle: 'default' },
@@ -31,6 +33,12 @@ export const viewport = {
   themeColor: config.site.themeColor,
 } satisfies Viewport;
 
+// Only the browser demo shows the banner. The condition is written out here so a normal build drops the import.
+const DemoBanner =
+  process.env.NEXT_PUBLIC_DEMO === 'true'
+    ? dynamic(() => import('@/components/demo/demo-banner').then((module_) => module_.DemoBanner))
+    : null;
+
 interface LayoutProps {
   children: React.ReactNode;
 }
@@ -42,7 +50,10 @@ export default function Layout({ children }: LayoutProps): React.JSX.Element {
         <LocalizationProvider>
           <UserProvider>
             <ThemeProvider>
-              <PwaProvider>{children}</PwaProvider>
+              <PwaProvider>
+                {children}
+                {DemoBanner ? <DemoBanner /> : null}
+              </PwaProvider>
             </ThemeProvider>
           </UserProvider>
         </LocalizationProvider>

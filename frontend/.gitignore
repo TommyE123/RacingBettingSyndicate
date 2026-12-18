@@ -11,6 +11,8 @@
 # next.js
 /.next/
 /out/
+/.api-aside/
+/test-results-demo/
 
 # production
 /build

@@ -29,6 +29,7 @@ import { useCompetition } from '@/contexts/competition-context';
 import { useNotify } from '@/contexts/notify-context';
 import { useApi } from '@/hooks/use-api';
 import { useUser } from '@/hooks/use-user';
+import { sheetImageUrl } from '@/lib/demo';
 import { MoneyField } from '@/components/common/money-field';
 import { PageHeader } from '@/components/common/page-header';
 import { RequireCompetition } from '@/components/common/require-competition';
@@ -327,7 +328,7 @@ function Sheets({ competition }: { competition: CompetitionDetail }): React.JSX.
                         alt={`Sheet from ${sheet.display_name}`}
                         component="img"
                         loading="lazy"
-                        src={`/api/sheets/${sheet.id}/image`}
+                        src={sheetImageUrl(sheet.id)}
                         sx={{ aspectRatio: '3 / 4', bgcolor: 'var(--mui-palette-background-level1)', display: 'block', objectFit: 'cover', width: '100%' }}
                       />
                       <CardContent sx={{ p: 1.5 }}>

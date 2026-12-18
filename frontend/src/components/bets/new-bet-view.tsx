@@ -24,6 +24,7 @@ import { useApi } from '@/hooks/use-api';
 import { useUser } from '@/hooks/use-user';
 import { PageHeader } from '@/components/common/page-header';
 import { RequireCompetition } from '@/components/common/require-competition';
+import { sheetImageUrl } from '@/lib/demo';
 import { ErrorAlert, Loading } from '@/components/common/states';
 import { SheetTotals } from '@/components/sheets/sheet-totals';
 
@@ -126,7 +127,7 @@ function NewBet({ competition }: { competition: CompetitionDetail }): React.JSX.
                 <Box
                   alt={`Bet sheet from ${sheet.data.display_name}`}
                   component="img"
-                  src={`/api/sheets/${sheet.data.id}/image`}
+                  src={sheetImageUrl(sheet.data.id)}
                   sx={{ display: 'block', maxHeight: { xs: 360, lg: '70vh' }, objectFit: 'contain', width: '100%' }}
                 />
                 <CardContent>

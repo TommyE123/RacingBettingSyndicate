@@ -53,6 +53,10 @@ The Next.js app in `frontend/` started from the Devias Kit (see `frontend/SOURCE
 now the syndicate's site: home, add a bet, all bets, enter returns, leaderboard, stats, bet
 sheets, rules and my account, plus admin pages for users, competitions and the audit log.
 
+**[Try the interactive demo](https://tommye123.github.io/RacingBettingSyndicate/)**: the real
+web UI with made-up data, running in your browser with no account. It is rebuilt for every
+release; see [the demo guide](docs/developer/demo.md).
+
 The browser only talks to the web UI. Requests to `/api/...` are passed on to the backend by
 `frontend/src/app/api/[...path]/route.ts`, so the session cookie stays on one site.
 

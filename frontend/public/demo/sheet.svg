@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="640" viewBox="0 0 480 640">
+  <rect width="480" height="640" fill="#fffdf5"/>
+  <rect x="12" y="12" width="456" height="616" fill="none" stroke="#c9c3a8" stroke-width="2"/>
+  <text x="240" y="64" text-anchor="middle" font-family="monospace" font-size="26" fill="#333">BET SLIP (DEMO)</text>
+  <text x="240" y="96" text-anchor="middle" font-family="monospace" font-size="16" fill="#777">fictional sample, not a real photo</text>
+  <g font-family="monospace" font-size="20" fill="#333">
+    <text x="40" y="170">2:10  Sample Horse</text>
+    <text x="40" y="214">3:25  Imaginary Lad</text>
+    <text x="40" y="258">4:40  Pretend Princess</text>
+    <text x="40" y="302">5:15  Made Up Mare</text>
+  </g>
+  <line x1="40" y1="340" x2="440" y2="340" stroke="#999" stroke-dasharray="6 6"/>
+  <text x="40" y="384" font-family="monospace" font-size="20" fill="#333">Lucky 15, 50p each way</text>
+  <text x="40" y="428" font-family="monospace" font-size="20" fill="#333">Total stake: £30.00</text>
+</svg>

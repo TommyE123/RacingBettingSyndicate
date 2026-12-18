@@ -99,9 +99,17 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
     headers['Content-Type'] = 'application/json';
     body = JSON.stringify(options.json);
   }
+  // The browser demo has no backend: a mock answers in the page instead (src/demo/). The condition is written out
+  // here, rather than imported, so the bundler sees it as a build-time constant and a normal build contains none of
+  // the demo code.
+  let send: typeof fetch = fetch;
+  if (process.env.NEXT_PUBLIC_DEMO === 'true') {
+    const { demoFetch } = await import('@/demo/mock-api');
+    send = demoFetch as typeof fetch;
+  }
   let response: Response;
   try {
-    response = await fetch(withQuery(path, options.query), {
+    response = await send(withQuery(path, options.query), {
       method: options.method ?? 'GET',
       headers,
       body,
