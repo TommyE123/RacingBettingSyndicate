@@ -96,6 +96,28 @@ test('a member declares a return and the leaderboard reflects it', async ({ page
   await expect(page.getByRole('main')).toContainText('Sam Sample');
 });
 
+test('the best multiple on the stats page rounds like the backend does', async ({ page }) => {
+  // £257.08 back on £8 is 32.13 (not 32.14, which scaling the float first would give).
+  await page.goto('dashboard/bets/new/');
+  await page.getByRole('textbox', { name: 'Time' }).fill('5:05');
+  await page.getByRole('textbox', { name: 'Horse' }).fill('Rounding Regression');
+  await page.getByRole('textbox', { name: 'Stake per bet' }).fill('8');
+  await page.getByRole('button', { name: 'Save bet' }).click();
+  await expect(page.getByText(/Saved: £8(\.00)? Single for £8\.00/)).toBeVisible();
+
+  await page.getByRole('navigation').getByRole('link', { name: 'Enter returns' }).click();
+  const row = page
+    .locator('div', { has: page.getByText('Rounding Regression') })
+    .filter({ has: page.getByLabel('Returned') })
+    .last();
+  await row.getByLabel('Returned').fill('257.08');
+  await row.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(row.getByText(/£249\.08/)).toBeVisible();
+
+  await page.getByRole('navigation').getByRole('link', { name: 'Stats' }).click();
+  await expect(page.getByText('32.13× the stake')).toBeVisible();
+});
+
 test('the admin view shows the admin pages, read-only', async ({ page }) => {
   await page.goto('dashboard/');
   await page.getByRole('button', { name: 'Admin', exact: true }).click();
