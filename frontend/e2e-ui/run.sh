@@ -80,13 +80,22 @@ setup_failed() {
 
 # shellcheck disable=SC2329 # Called by the EXIT trap below.
 cleanup() {
+  local status=$? down_output
   if [ "${started_stack}" = true ]; then
     echo "Removing the dev stack this run started"
-    "${compose[@]}" down --volumes --remove-orphans >/dev/null 2>&1 || true
+    if ! down_output="$("${compose[@]}" down --volumes --remove-orphans 2>&1)"; then
+      echo "${down_output}" >&2
+      echo "UI E2E teardown failed: the dev stack (project ${DEV_PROJECT}) may still exist." \
+        "Remove it with 'docker compose -p ${DEV_PROJECT} -f docker-compose.yml" \
+        "-f docker-compose.dev.yml down --volumes' before the next run." >&2
+      # Keep an earlier failure's status; a clean run must not hide that the stack was left.
+      [ "${status}" -eq 0 ] && status=3
+    fi
   fi
   if [ "${held_lock}" = true ]; then
     rm -rf "${LOCK_DIR}"
   fi
+  exit "${status}"
 }
 trap cleanup EXIT
 
@@ -187,7 +196,10 @@ else
   export UI_E2E_ADMIN_PASSWORD
   export RBS_ADMIN_USERNAME="${UI_E2E_ADMIN_USERNAME}"
   export RBS_ADMIN_PASSWORD="${UI_E2E_ADMIN_PASSWORD}"
-  if [ -n "$("${compose[@]}" ps --all --quiet 2>/dev/null)" ]; then
+  # A failed inspection is not proof that the project is absent, so it stops the run too.
+  existing="$("${compose[@]}" ps --all --quiet 2>/dev/null)" ||
+    setup_failed "could not inspect the dev stack (project ${DEV_PROJECT}); is Docker running?"
+  if [ -n "${existing}" ]; then
     setup_failed "the dev stack (project ${DEV_PROJECT}) already exists, and this run would" \
       "recreate it with a new admin password. Remove it with" \
       "'docker compose -p ${DEV_PROJECT} -f docker-compose.yml -f docker-compose.dev.yml down" \
@@ -209,7 +221,8 @@ admin_check=$?
 if [ "${admin_check}" -eq 2 ]; then
   setup_failed "nothing answered at ${UI_E2E_BASE_URL}. Is the stack running?"
 elif [ "${admin_check}" -ne 0 ]; then
-  setup_failed "the test admin '${UI_E2E_ADMIN_USERNAME}' could not sign in at ${UI_E2E_BASE_URL}." \
+  setup_failed "the test admin '${UI_E2E_ADMIN_USERNAME}' could not sign in as an administrator at" \
+    "${UI_E2E_BASE_URL}." \
     "The backend must start with an empty database and RBS_ADMIN_USERNAME/RBS_ADMIN_PASSWORD" \
     "equal to UI_E2E_ADMIN_USERNAME/UI_E2E_ADMIN_PASSWORD."
 fi

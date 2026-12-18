@@ -20,15 +20,21 @@ export default async function globalTeardown(config: FullConfig): Promise<void> 
       throw new Error(`Listing users for cleanup failed with HTTP ${response.status()}.`);
     }
     const users = (await response.json()) as { id: number; username: string; is_active: boolean }[];
-    const failed: number[] = [];
+    const failed: string[] = [];
     for (const user of users.filter((item) => item.username.startsWith(`${prefix}-`) && item.is_active)) {
-      const patched = await api.patch(`/api/admin/users/${user.id}`, { data: { is_active: false } });
-      if (!patched.ok()) {
-        failed.push(user.id);
+      // One dropped connection must not leave the remaining test users active, so each
+      // request is attempted on its own and every failure is reported together at the end.
+      try {
+        const patched = await api.patch(`/api/admin/users/${user.id}`, { data: { is_active: false } });
+        if (!patched.ok()) {
+          failed.push(`${user.id} (HTTP ${patched.status()})`);
+        }
+      } catch (error) {
+        failed.push(`${user.id} (${error instanceof Error ? error.message : String(error)})`);
       }
     }
     if (failed.length > 0) {
-      throw new Error(`Could not deactivate test users with IDs ${failed.join(', ')}.`);
+      throw new Error(`Could not deactivate test users: ${failed.join('; ')}.`);
     }
   } finally {
     await api.dispose();

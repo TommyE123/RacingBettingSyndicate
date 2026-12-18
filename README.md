@@ -97,14 +97,18 @@ backend. One script, `frontend/e2e-ui/run.sh [scope] [mode]`, runs them in CI an
   `racingbettingsyndicate-dev` project already has containers, so it never recreates a stack
   you started. Remove it first, or run against it with `UI_E2E_BASE_URL`.
 - **Exit codes**: 0 passed, 1 a test failed, 2 bad arguments, 3 the environment could not be
-  set up: a missing tool, a non-local `UI_E2E_BASE_URL`, an existing dev stack, a held lock, a
-  stack that did not start or does not answer, or a test admin that could not sign in.
+  set up: a missing tool, a non-local `UI_E2E_BASE_URL`, an existing or uninspectable dev stack,
+  a held lock, a stack that did not start or does not answer, a test admin that could not sign
+  in or is not an administrator, or a dev stack that could not be removed after passing tests.
 - **Test data** is synthetic. The backend starts with an empty, throwaway database and makes
   its first admin from `RBS_ADMIN_USERNAME` and `RBS_ADMIN_PASSWORD`; the script or CI
   generates a new password for each run. Each test then creates its own users and
   competition through the admin API, so tests do not depend on each other. Nothing new is
   switched on in production: the first-admin bootstrap already exists and only runs while the
   database has no users.
+  Against a stack you started yourself, the suite deletes nothing: the users it made are
+  deactivated, but they and their competitions, days, entries, bet slips and audit records
+  stay (names start with `e2e-`), and the admin stays active. Use a throwaway stack.
 - **Reports**: `frontend/playwright-report-ui/` and `frontend/test-results-ui/` (gitignored),
   with screenshots and traces kept only for failing tests. CI uploads them as the
   `ui-e2e-report` artifact when the suite fails.
