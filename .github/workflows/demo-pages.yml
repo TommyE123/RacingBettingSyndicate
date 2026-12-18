@@ -61,6 +61,7 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
+          package-manager-cache: false
 
       # No install scripts: nothing the build needs runs one (Playwright's browser is installed
       # by its own step), and it shuts out a compromised package's script from a job that
