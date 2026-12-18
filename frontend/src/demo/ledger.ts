@@ -193,13 +193,20 @@ function best(slips: Slip[], score: (slip: Slip) => number): Slip {
   return slips.reduce((top, slip) => (score(slip) > score(top) ? slip : top));
 }
 
-// Rounds half to even, as Python's round() does in the backend (32.125 is 32.12, 32.25 is 32.25).
+// Rounds the exact value of the double half to even, as Python's round() does in the backend
+// (32.125 is 32.12, and 25708 / 800 is 32.13, as it is not really a tie).
 const round = (value: number, places: number): number => {
-  const scaled = value * 10 ** places;
-  const down = Math.floor(scaled);
-  const exactlyHalf = scaled - down === 0.5;
-  const rounded = exactlyHalf ? (down % 2 === 0 ? down : down + 1) : Math.round(scaled);
-  return rounded / 10 ** places;
+  const exact = value.toFixed(100);
+  const dot = exact.indexOf('.');
+  const rest = exact.slice(dot + 1 + places);
+  const isTie = /^50*$/.test(rest);
+  if (!isTie) {
+    return Number(value.toFixed(places));
+  }
+  const kept = exact.slice(0, dot + 1 + places);
+  const lastDigit = Number(kept.at(-1) === '.' ? kept.at(-2) : kept.at(-1));
+  const down = Number(kept);
+  return lastDigit % 2 === 0 ? down : Number((down + 10 ** -places).toFixed(places));
 };
 
 export function statistics(budget: number, days: Day[], entrants: Entrant[], slips: Slip[]): Stats {

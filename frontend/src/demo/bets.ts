@@ -111,6 +111,8 @@ export function normaliseRaceTime(text: string): string {
 
 /** A spelling-tolerant key, so "Stumptown" and "STUMP TOWN" count as one horse. */
 export function horseKey(name: string): string {
-  // Upper then lower case stands in for Python's casefold (so "Straße" and "Strasse" are one horse).
-  return [...name.normalize('NFKD').toUpperCase().toLowerCase()].filter((ch) => /[\p{L}\p{N}]/u.test(ch)).join('');
+  // Lower case plus the full folds Python's casefold adds (so "Straße", "STRAẞE" and "Strasse" are one
+  // horse, while a dotless "ı" stays distinct from "i").
+  const folded = name.normalize('NFKD').toLowerCase().replaceAll(/[ßẞ]/g, 'ss').replaceAll('ς', 'σ');
+  return [...folded].filter((ch) => /[\p{L}\p{N}]/u.test(ch)).join('');
 }
