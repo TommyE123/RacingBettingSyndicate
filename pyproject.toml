@@ -10,4 +10,7 @@ do_not_mutate = ["app/tests/*"]
 
 # Tests that read repository files (workflows, scripts) via parents[N] cannot run inside
 # mutants/. Add their paths here as `--ignore=...` entries if such tests are written.
-pytest_add_cli_args_test_selection = ["--ignore=app/tests/unit/test_dev_stack_files.py"]
+pytest_add_cli_args_test_selection = [
+  "--ignore=app/tests/unit/test_dev_stack_files.py",
+  "--ignore=app/tests/unit/test_ui_e2e_run_script.py",
+]
