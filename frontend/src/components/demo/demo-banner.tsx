@@ -15,7 +15,7 @@ import { useUser } from '@/hooks/use-user';
 
 // How long the demo can sit untouched before its sample data starts again.
 const IDLE_RESET_MS = 15 * 60 * 1000;
-const ACTIVITY_EVENTS = ['pointerdown', 'keydown', 'touchstart'] as const;
+const ACTIVITY_EVENTS = ['pointerdown', 'keydown', 'touchstart', 'wheel', 'scroll'] as const;
 const BAR_HEIGHT = 56;
 
 function currentRole(): 'admin' | 'member' {

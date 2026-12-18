@@ -193,7 +193,14 @@ function best(slips: Slip[], score: (slip: Slip) => number): Slip {
   return slips.reduce((top, slip) => (score(slip) > score(top) ? slip : top));
 }
 
-const round = (value: number, places: number): number => Math.round(value * 10 ** places) / 10 ** places;
+// Rounds half to even, as Python's round() does in the backend (32.125 is 32.12, 32.25 is 32.25).
+const round = (value: number, places: number): number => {
+  const scaled = value * 10 ** places;
+  const down = Math.floor(scaled);
+  const exactlyHalf = scaled - down === 0.5;
+  const rounded = exactlyHalf ? (down % 2 === 0 ? down : down + 1) : Math.round(scaled);
+  return rounded / 10 ** places;
+};
 
 export function statistics(budget: number, days: Day[], entrants: Entrant[], slips: Slip[]): Stats {
   const dayDates = new Map(days.map((day) => [day.id, day.date]));

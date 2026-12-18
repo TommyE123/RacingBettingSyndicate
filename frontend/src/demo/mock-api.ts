@@ -4,7 +4,7 @@
 // than the pages need. Anything that would change shared things (people, competitions, photos) is refused.
 
 import type { ApiUser, AuditEntry, CompetitionDetail, Slip, SlipInput } from '@/types/api';
-import { DEMO_ROLE_KEY } from '@/lib/demo';
+import { DEMO_MAX_SLIP_ID, DEMO_ROLE_KEY } from '@/lib/demo';
 
 import { BetError, lineCount, normaliseRaceTime, totalStake, unitStakeFromTotal } from './bets';
 import { standings, statistics } from './ledger';
@@ -23,6 +23,8 @@ class HttpError extends Error {
 
 const NOT_IN_DEMO = 'That is not available in the demo';
 const MAX_STAKE_PENCE = 100_000_000;
+const MAX_GIVEN_STAKE_PENCE = 10_000_000;
+const MAX_RETURN_PENCE = 1_000_000_000;
 
 let current: DemoState | undefined;
 
@@ -184,6 +186,11 @@ function applySlip(state: DemoState, slip: Slip, body: SlipInput): void {
     const hasTotal = body.stake_pence !== null && body.stake_pence !== undefined;
     if (hasUnit === hasTotal) {
       fail(422, 'Give either the stake per bet or the total stake');
+    }
+    // As the backend does: whole pence, above zero, with a typo guard at the top (StakePence in app/schemas.py).
+    const given = (hasUnit ? body.unit_stake_pence : body.stake_pence) as number;
+    if (!Number.isInteger(given) || given < 1 || given > MAX_GIVEN_STAKE_PENCE) {
+      fail(422, 'Stake: that stake is not allowed');
     }
     const unit = hasUnit
       ? (body.unit_stake_pence as number)
@@ -368,6 +375,11 @@ const routes: [string, RegExp, Handler][] = [
       if (!state.entries.some((entry) => entry.competition_id === competition.id && entry.user_id === ownerId)) {
         fail(409, `${ownerId === user.id ? 'You are' : 'That person is'} not entered in this competition`);
       }
+      // The static export has a detail page for each bet up to this number, so stop there rather than save a bet
+      // whose page would not exist.
+      if (state.nextSlipId > DEMO_MAX_SLIP_ID) {
+        fail(409, 'This demo is full. Press "Reset demo" to start again.');
+      }
       const now = new Date().toISOString();
       const slip: Slip = {
         id: state.nextSlipId,
@@ -463,7 +475,14 @@ const routes: [string, RegExp, Handler][] = [
         fail(409, 'This bet is void');
       }
       const value = request.body.return_pence;
-      const returned = typeof value === 'number' ? value : null;
+      // Whole pence from nothing up to a typo guard, or null to clear it (ReturnPence in app/schemas.py).
+      if (
+        value !== null &&
+        (!Number.isInteger(value) || (value as number) < 0 || (value as number) > MAX_RETURN_PENCE)
+      ) {
+        fail(422, 'Return: that return is not allowed');
+      }
+      const returned = value === null ? null : (value as number);
       if (slip.return_pence !== returned) {
         record(state, user, returned === null ? 'slip.return_cleared' : 'slip.return_set', 'slip', slip.id, {
           changes: { return_pence: { from: slip.return_pence, to: returned } },
@@ -613,6 +632,10 @@ function handle(state: DemoState, request: Request): Reply {
 
 /** Answers one API call, as `fetch` would: the same URL, the same JSON, the same status codes. */
 export function demoFetch(input: string, init: RequestInit = {}): Promise<Response> {
+  // As fetch does: a request that was already cancelled is rejected, not answered.
+  if (init.signal?.aborted) {
+    return Promise.reject(init.signal.reason as Error);
+  }
   const url = new URL(input, 'http://demo.invalid');
   let body: Record<string, unknown> = {};
   if (typeof init.body === 'string' && init.body) {
