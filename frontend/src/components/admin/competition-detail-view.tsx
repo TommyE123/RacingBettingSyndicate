@@ -63,6 +63,8 @@ function CompetitionDetailPage(): React.JSX.Element {
   const [name, setName] = React.useState('');
   const [budget, setBudget] = React.useState('');
   const [trophies, setTrophies] = React.useState(true);
+  // True once the admin flips the switch, so a save only sends a trophy setting they chose.
+  const [trophiesChanged, setTrophiesChanged] = React.useState(false);
   const [newDate, setNewDate] = React.useState('');
   const [newLabel, setNewLabel] = React.useState('');
   const [busy, setBusy] = React.useState(false);
@@ -73,6 +75,7 @@ function CompetitionDetailPage(): React.JSX.Element {
       setName(detail.data.name);
       setBudget(penceToInput(detail.data.budget_pence));
       setTrophies(detail.data.trophies_enabled);
+      setTrophiesChanged(false);
     }
   }, [detail.data]);
 
@@ -127,12 +130,22 @@ function CompetitionDetailPage(): React.JSX.Element {
       () =>
         api(`/api/admin/competitions/${data.id}`, {
           method: 'PATCH',
-          json: { name: name.trim(), budget_pence: pence, trophies_enabled: trophies },
+          json: {
+            name: name.trim(),
+            budget_pence: pence,
+            ...(trophiesChanged ? { trophies_enabled: trophies } : {}),
+          },
         }),
       'Competition saved'
-    ).catch(() => {
-      // run reports its own errors
-    });
+    )
+      .then((saved) => {
+        if (saved) {
+          setTrophiesChanged(false);
+        }
+      })
+      .catch(() => {
+        // run reports its own errors
+      });
   };
 
   const addDay = (): void => {
@@ -244,6 +257,7 @@ function CompetitionDetailPage(): React.JSX.Element {
                         disabled={locked}
                         onChange={(event) => {
                           setTrophies(event.target.checked);
+                          setTrophiesChanged(true);
                         }}
                       />
                     }
