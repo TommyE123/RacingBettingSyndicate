@@ -50,7 +50,9 @@ export function SignInForm(): React.JSX.Element {
       <Stack spacing={1}>
         <Typography variant="h4">Sign in</Typography>
         <Typography color="text.secondary" variant="body2">
-          Use the username and password an admin gave you.
+          {process.env.NEXT_PUBLIC_DEMO === 'true'
+            ? 'Demo: type any username and password to sign in.'
+            : 'Use the username and password an admin gave you.'}
         </Typography>
       </Stack>
       <form noValidate onSubmit={onSubmit}>

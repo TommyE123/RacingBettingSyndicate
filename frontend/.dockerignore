@@ -10,3 +10,8 @@ e2e-ui/
 playwright.ui.config.ts
 playwright-report-ui/
 test-results-ui/
+.api-aside/
+test-results-demo/
+playwright.demo.config.ts
+e2e-demo/
+out/

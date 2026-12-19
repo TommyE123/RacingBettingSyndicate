@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 
+import { IS_DEMO } from '@/lib/demo';
 import { logger } from '@/lib/default-logger';
 
 // Chromium-only event (Chrome, Edge, Samsung Internet); not in the TypeScript DOM types.
@@ -56,7 +57,7 @@ export function PwaProvider({ children }: { children: React.ReactNode }): React.
     globalThis.addEventListener('appinstalled', onInstalled);
 
     // Only production builds get a service worker: in development it would cache Next's unhashed dev chunks.
-    if (process.env.NODE_ENV === 'production' && 'serviceWorker' in navigator) {
+    if (process.env.NODE_ENV === 'production' && !IS_DEMO && 'serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).catch((error: unknown) => {
         logger.error('Service worker registration failed', error);
       });

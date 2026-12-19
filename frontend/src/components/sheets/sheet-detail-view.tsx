@@ -29,6 +29,7 @@ import { useNotify } from '@/contexts/notify-context';
 import { useApi } from '@/hooks/use-api';
 import { useUser } from '@/hooks/use-user';
 import { SlipList } from '@/components/bets/slip-view';
+import { sheetImageUrl } from '@/lib/demo';
 import { ConfirmDialog } from '@/components/common/confirm-dialog';
 import { MoneyField } from '@/components/common/money-field';
 import { ErrorAlert, Loading } from '@/components/common/states';
@@ -171,7 +172,7 @@ export function SheetDetailView(): React.JSX.Element {
           <Button
             component="a"
             endIcon={<ArrowSquareOutIcon />}
-            href={`/api/sheets/${data.id}/image`}
+            href={sheetImageUrl(data.id)}
             rel="noreferrer"
             target="_blank"
             variant="outlined"
@@ -186,7 +187,7 @@ export function SheetDetailView(): React.JSX.Element {
             <Box
               alt={`Bet sheet from ${data.display_name}`}
               component="img"
-              src={`/api/sheets/${data.id}/image`}
+              src={sheetImageUrl(data.id)}
               sx={{ display: 'block', maxHeight: '80vh', objectFit: 'contain', width: '100%' }}
             />
           </Card>
