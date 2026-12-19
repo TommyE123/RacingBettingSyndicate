@@ -23,9 +23,14 @@ def audit_details(app, action):
 
 def test_competition_budget_defaults_to_500_pounds_in_pence(app, admin):
     competition = make_competition(admin)
-    assert competition == {"id": 1, "name": "Cheltenham 2027", "budget_pence": 50_000}
+    assert competition == {
+        "id": 1,
+        "name": "Cheltenham 2027",
+        "budget_pence": 50_000,
+        "trophies_enabled": True,
+    }
     assert audit_details(app, "competition.created") == [
-        {"budget_pence": 50_000, "name": "Cheltenham 2027"}
+        {"budget_pence": 50_000, "name": "Cheltenham 2027", "trophies_enabled": True}
     ]
 
 
@@ -61,7 +66,12 @@ def test_update_competition_is_audited_with_before_and_after(app, admin):
         json={"name": "Cheltenham Festival 2027", "budget_pence": 60_000},
     )
     assert response.status_code == 200
-    assert response.json() == {"id": 1, "name": "Cheltenham Festival 2027", "budget_pence": 60_000}
+    assert response.json() == {
+        "id": 1,
+        "name": "Cheltenham Festival 2027",
+        "budget_pence": 60_000,
+        "trophies_enabled": True,
+    }
     assert audit_details(app, "competition.updated") == [
         {
             "changes": {
@@ -70,6 +80,34 @@ def test_update_competition_is_audited_with_before_and_after(app, admin):
             }
         }
     ]
+
+
+def test_trophies_can_be_turned_off_when_creating_a_competition(app, admin, member):
+    competition = make_competition(admin, trophies_enabled=False)
+    assert competition["trophies_enabled"] is False
+    assert audit_details(app, "competition.created")[0]["trophies_enabled"] is False
+    assert member.get("/api/competitions").json()[0]["trophies_enabled"] is False
+    assert member.get("/api/competitions/1").json()["trophies_enabled"] is False
+
+
+def test_trophies_setting_can_be_toggled_and_is_audited(app, admin):
+    make_competition(admin)
+    off = admin.patch("/api/admin/competitions/1", json={"trophies_enabled": False})
+    assert off.status_code == 200
+    assert off.json()["trophies_enabled"] is False
+    on = admin.patch("/api/admin/competitions/1", json={"trophies_enabled": True})
+    assert on.json()["trophies_enabled"] is True
+    assert audit_details(app, "competition.updated") == [
+        {"changes": {"trophies_enabled": {"from": True, "to": False}}},
+        {"changes": {"trophies_enabled": {"from": False, "to": True}}},
+    ]
+
+
+def test_trophies_setting_must_be_a_boolean(admin):
+    response = admin.post(
+        "/api/admin/competitions", json={"name": "x", "trophies_enabled": "sometimes"}
+    )
+    assert response.status_code == 422
 
 
 def test_update_competition_with_no_change_is_not_audited(app, admin):
@@ -166,7 +204,13 @@ def test_entering_users_and_who_sees_what(app, admin, member):
         {"user_id": 2, "display_name": "Maurizio"},
     ]
     assert member.get("/api/competitions").json() == [
-        {"id": 1, "name": "Cheltenham 2027", "budget_pence": 50_000, "entered": True}
+        {
+            "id": 1,
+            "name": "Cheltenham 2027",
+            "budget_pence": 50_000,
+            "trophies_enabled": True,
+            "entered": True,
+        }
     ]
     # The admin is not entered, so sees the same competition as not theirs.
     assert admin.get("/api/competitions").json()[0]["entered"] is False

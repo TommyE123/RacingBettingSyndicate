@@ -59,43 +59,45 @@ export function RulesView(): React.JSX.Element {
           </Stack>
         </CardContent>
       </Card>
-      <Stack direction={{ xs: 'column', md: 'row' }} spacing={3}>
-        <Card sx={{ flex: 1 }}>
-          <CardContent>
-            <Stack direction="row" spacing={2}>
-              <Box sx={{ color: '#f5a524', lineHeight: 0 }}>
-                <TrophyIcon fontSize={44} weight="fill" />
-              </Box>
-              <div>
-                <Typography component="h5" variant="h6">
-                  Bob Addis Memorial Trophy
-                </Typography>
-                <Typography color="text.secondary" variant="body2">
-                  For the most profit (or least loss) by the end of the week. The trophy stays in Looker&apos;s bar in
-                  Lanzarote.
-                </Typography>
-              </div>
-            </Stack>
-          </CardContent>
-        </Card>
-        <Card sx={{ flex: 1 }}>
-          <CardContent>
-            <Stack direction="row" spacing={2}>
-              <Box sx={{ color: 'text.secondary', lineHeight: 0 }}>
-                <SkullIcon fontSize={44} weight="fill" />
-              </Box>
-              <div>
-                <Typography component="h5" variant="h6">
-                  JFK Blowout Trophy
-                </Typography>
-                <Typography color="text.secondary" variant="body2">
-                  For the biggest loss (or least profit). It must be taken home and placed somewhere prominent.
-                </Typography>
-              </div>
-            </Stack>
-          </CardContent>
-        </Card>
-      </Stack>
+      {competition?.trophies_enabled === false ? null : (
+        <Stack direction={{ xs: 'column', md: 'row' }} spacing={3}>
+          <Card sx={{ flex: 1 }}>
+            <CardContent>
+              <Stack direction="row" spacing={2}>
+                <Box sx={{ color: '#f5a524', lineHeight: 0 }}>
+                  <TrophyIcon fontSize={44} weight="fill" />
+                </Box>
+                <div>
+                  <Typography component="h5" variant="h6">
+                    Bob Addis Memorial Trophy
+                  </Typography>
+                  <Typography color="text.secondary" variant="body2">
+                    For the most profit (or least loss) by the end of the week. The trophy stays in Looker&apos;s bar in
+                    Lanzarote.
+                  </Typography>
+                </div>
+              </Stack>
+            </CardContent>
+          </Card>
+          <Card sx={{ flex: 1 }}>
+            <CardContent>
+              <Stack direction="row" spacing={2}>
+                <Box sx={{ color: 'text.secondary', lineHeight: 0 }}>
+                  <SkullIcon fontSize={44} weight="fill" />
+                </Box>
+                <div>
+                  <Typography component="h5" variant="h6">
+                    JFK Blowout Trophy
+                  </Typography>
+                  <Typography color="text.secondary" variant="body2">
+                    For the biggest loss (or least profit). It must be taken home and placed somewhere prominent.
+                  </Typography>
+                </div>
+              </Stack>
+            </CardContent>
+          </Card>
+        </Stack>
+      )}
       <Card>
         <CardContent>
           <Typography component="h5" gutterBottom variant="h6">
