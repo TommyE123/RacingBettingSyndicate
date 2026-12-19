@@ -42,7 +42,7 @@ test.describe('standings and stats', () => {
     const withTrophies = await data.createCompetition({ entrants: [member] });
     const without = await data.createCompetition({ trophies: false, entrants: [member] });
     await data.addSlip(member, withTrophies, { day: withTrophies.days[0], horse: 'Trophy Runner', stakePence: 1000 });
-    await data.addSlip(member, without, { day: without.days[0], horse: 'Plain Runner', stakePence: 1000 });
+    await data.addSlip(member, without, { day: without.days[0], horse: 'Plain Runner', stakePence: 2000 });
     await chooseCompetition(page, withTrophies);
     await signIn(page, member);
 
@@ -51,7 +51,7 @@ test.describe('standings and stats', () => {
 
     await page.getByRole('combobox', { name: 'Competition' }).click();
     await page.getByRole('option', { name: without.name }).click();
-    await expect(page.getByText('Staked by everyone').locator('..')).toContainText('£10.00');
+    await expect(page.getByText('Staked by everyone').locator('..')).toContainText('£20.00');
     await expect(page.getByText('Bob Addis Memorial Trophy')).toHaveCount(0);
     await expect(page.getByText('JFK Blowout Trophy')).toHaveCount(0);
   });
