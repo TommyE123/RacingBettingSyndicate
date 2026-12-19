@@ -6,7 +6,7 @@ from sqlalchemy import insert, select, text
 from sqlalchemy.exc import IntegrityError, StatementError
 from sqlalchemy.orm import Session
 
-from app.db import Base, make_engine, utcnow
+from app.db import Base, make_engine, upgrade_schema, utcnow
 from app.models import AuthSession, Competition, Entry, User
 
 
@@ -107,3 +107,27 @@ def test_rolled_back_work_is_not_kept(db):
     add_user(db)
     db.rollback()
     assert db.scalar(select(User.id)) is None
+
+
+def test_upgrade_adds_trophies_column_to_an_older_database(tmp_path):
+    engine = make_engine(f"sqlite:///{tmp_path / 'old.sqlite3'}")
+    with engine.begin() as connection:
+        connection.exec_driver_sql(
+            "CREATE TABLE competitions (id INTEGER PRIMARY KEY, name VARCHAR(120) NOT NULL, "
+            "budget_pence INTEGER NOT NULL, created_at DATETIME NOT NULL)"
+        )
+        connection.exec_driver_sql(
+            "INSERT INTO competitions VALUES (1, 'Old', 50000, '2026-03-10 09:00:00')"
+        )
+    upgrade_schema(engine)
+    upgrade_schema(engine)  # harmless to repeat
+    with Session(engine) as session:
+        assert session.scalar(select(Competition.trophies_enabled)) is True
+    engine.dispose()
+
+
+def test_upgrade_leaves_a_current_database_alone(db):
+    upgrade_schema(db.get_bind())
+    db.add(Competition(name="New", budget_pence=100, trophies_enabled=False))
+    db.commit()
+    assert db.scalar(select(Competition.trophies_enabled)) is False

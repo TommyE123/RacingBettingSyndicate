@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from app import audit
 from app.config import Settings
-from app.db import Base, make_engine
+from app.db import Base, make_engine, upgrade_schema
 from app.models import Role, User
 from app.routers import admin, auth, bets, competitions, sheets
 from app.security import hash_password
@@ -55,6 +55,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         engine = make_engine(settings.database_url)
         Base.metadata.create_all(engine)
+        upgrade_schema(engine)
         with Session(engine) as db:
             bootstrap_admin(db, settings)
         app.state.engine = engine

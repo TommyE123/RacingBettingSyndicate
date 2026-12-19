@@ -53,7 +53,13 @@ function sum<T>(items: T[], pick: (item: T) => number): number {
   return items.reduce((total, item) => total + pick(item), 0);
 }
 
-export function standings(budget: number, days: Day[], entrants: Entrant[], slips: Slip[]): Standings {
+export function standings(
+  budget: number,
+  days: Day[],
+  entrants: Entrant[],
+  slips: Slip[],
+  trophiesEnabled = true
+): Standings {
   const dayOrder = [...days].sort((a, b) => a.date.localeCompare(b.date)).map((day) => day.id);
   const staked = new Map<number, number>();
   const returned = new Map<number, number>();
@@ -144,11 +150,13 @@ export function standings(budget: number, days: Day[], entrants: Entrant[], slip
     row.days_won = dailyWinners.filter((winner) => winner.user_ids.includes(row.user_id)).length;
   }
 
-  const leader = rows.filter((row) => row.rank === 1).map((row) => row.user_id);
+  const leader = trophiesEnabled ? rows.filter((row) => row.rank === 1).map((row) => row.user_id) : [];
   const worst = rows.length > 0 ? Math.min(...rows.map((row) => row.profit_pence)) : 0;
-  const last = rows.length > 0 ? rows.filter((row) => row.profit_pence === worst).map((row) => row.user_id) : [];
+  const last =
+    trophiesEnabled && rows.length > 0 ? rows.filter((row) => row.profit_pence === worst).map((row) => row.user_id) : [];
   return {
     budget_pence: budget,
+    trophies_enabled: trophiesEnabled,
     rows,
     daily_winners: dailyWinners,
     // Bob Addis Memorial Trophy: most profit. JFK Blowout Trophy: biggest loss.
@@ -209,9 +217,15 @@ const round = (value: number, places: number): number => {
   return lastDigit % 2 === 0 ? down : Number((down + 10 ** -places).toFixed(places));
 };
 
-export function statistics(budget: number, days: Day[], entrants: Entrant[], slips: Slip[]): Stats {
+export function statistics(
+  budget: number,
+  days: Day[],
+  entrants: Entrant[],
+  slips: Slip[],
+  trophiesEnabled = true
+): Stats {
   const dayDates = new Map(days.map((day) => [day.id, day.date]));
-  const table = standings(budget, days, entrants, slips);
+  const table = standings(budget, days, entrants, slips, trophiesEnabled);
   const settled = slips.filter((slip) => slip.return_pence !== null);
   const winners = settled.filter((slip) => slip.return_pence);
 

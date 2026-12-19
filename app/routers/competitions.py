@@ -22,6 +22,7 @@ def list_competitions(user: CurrentUser, db: DbSession) -> list[CompetitionOut]:
             id=competition.id,
             name=competition.name,
             budget_pence=competition.budget_pence,
+            trophies_enabled=competition.trophies_enabled,
             entered=competition.id in entered_ids,
         )
         for competition in competitions
@@ -44,6 +45,7 @@ def get_competition(competition_id: int, user: CurrentUser, db: DbSession) -> Co
         id=competition.id,
         name=competition.name,
         budget_pence=competition.budget_pence,
+        trophies_enabled=competition.trophies_enabled,
         entered=any(entrant.user_id == user.id for entrant in entrants),
         days=[DayOut.model_validate(day) for day in competition.days],
         entrants=entrants,
@@ -85,7 +87,13 @@ def _ledger_inputs(
 def get_standings(competition_id: int, _user: CurrentUser, db: DbSession) -> dict:
     competition = competition_or_404(db, competition_id)
     days, entrants, slips = _ledger_inputs(db, competition)
-    return ledger.standings(competition.budget_pence, days, entrants, slips)
+    return ledger.standings(
+        competition.budget_pence,
+        days,
+        entrants,
+        slips,
+        trophies_enabled=competition.trophies_enabled,
+    )
 
 
 @router.get("/{competition_id}/stats")

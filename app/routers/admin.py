@@ -116,7 +116,11 @@ def update_user(user_id: int, body: UserUpdate, admin: AdminUser, db: DbSession)
 
 @router.post("/competitions", status_code=status.HTTP_201_CREATED)
 def create_competition(body: CompetitionCreate, admin: AdminUser, db: DbSession) -> dict:
-    competition = Competition(name=body.name, budget_pence=body.budget_pence)
+    competition = Competition(
+        name=body.name,
+        budget_pence=body.budget_pence,
+        trophies_enabled=body.trophies_enabled,
+    )
     db.add(competition)
     try:
         db.flush()
@@ -133,12 +137,14 @@ def create_competition(body: CompetitionCreate, admin: AdminUser, db: DbSession)
         competition.id,
         name=competition.name,
         budget_pence=competition.budget_pence,
+        trophies_enabled=competition.trophies_enabled,
     )
     db.commit()
     return {
         "id": competition.id,
         "name": competition.name,
         "budget_pence": competition.budget_pence,
+        "trophies_enabled": competition.trophies_enabled,
     }
 
 
@@ -161,6 +167,7 @@ def update_competition(
         "id": competition.id,
         "name": competition.name,
         "budget_pence": competition.budget_pence,
+        "trophies_enabled": competition.trophies_enabled,
     }
 
 

@@ -17,6 +17,7 @@ export interface DemoCompetition {
   id: number;
   name: string;
   budget_pence: number;
+  trophies_enabled: boolean;
 }
 
 export interface DemoState {
@@ -268,7 +269,7 @@ export function createDemoState(now = dayjs()): DemoState {
   return {
     signedIn: true,
     users,
-    competitions: [{ id: COMPETITION_ID, name: 'Demo Festival', budget_pence: BUDGET_PENCE }],
+    competitions: [{ id: COMPETITION_ID, name: 'Demo Festival', budget_pence: BUDGET_PENCE, trophies_enabled: true }],
     days,
     entries: users.map((user) => ({ competition_id: COMPETITION_ID, user_id: user.id })),
     slips,

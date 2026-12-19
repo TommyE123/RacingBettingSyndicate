@@ -74,6 +74,8 @@ def standings(
     days: Sequence[DayInfo],
     entrants: Sequence[EntrantInfo],
     slips: Iterable[SlipInfo],
+    *,
+    trophies_enabled: bool = True,
 ) -> dict:
     day_order = [day.id for day in sorted(days, key=lambda day: day.date)]
     staked: dict[int, int] = defaultdict(int)
@@ -172,17 +174,16 @@ def standings(
     for row in rows:
         row["days_won"] = days_won[row["user_id"]]
 
-    leader = [row["user_id"] for row in rows if rows and row["rank"] == 1]
-    if rows:
-        worst = min(row["profit_pence"] for row in rows)
-        last = [row["user_id"] for row in rows if row["profit_pence"] == worst]
-    else:
-        last = []
+    worst = min((row["profit_pence"] for row in rows), default=0)
+    # No entrants means no rows, so both lists come out empty. Trophies off empties them too.
+    leader = [row["user_id"] for row in rows if row["rank"] == 1 and trophies_enabled]
+    last = [row["user_id"] for row in rows if row["profit_pence"] == worst and trophies_enabled]
     return {
         "budget_pence": budget,
         "rows": rows,
         "daily_winners": daily_winners,
         # Bob Addis Memorial Trophy: most profit. JFK Blowout Trophy: biggest loss.
+        "trophies_enabled": trophies_enabled,
         "bob_addis_user_ids": leader,
         "jfk_user_ids": last,
         "totals": {

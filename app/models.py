@@ -7,7 +7,7 @@ competition). Bets will hang off Entry and CompetitionDay. Money is whole pence,
 import datetime as dt  # noqa: TC003 - SQLAlchemy reads Mapped[...] annotations at runtime
 import enum
 
-from sqlalchemy import CheckConstraint, ForeignKey, String, Text, UniqueConstraint
+from sqlalchemy import CheckConstraint, ForeignKey, String, Text, UniqueConstraint, true
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base, UTCDateTime, utcnow
@@ -53,6 +53,8 @@ class Competition(Base):
     name: Mapped[str] = mapped_column(String(120), unique=True)
     # Total each entrant may stake across the whole competition.
     budget_pence: Mapped[int] = mapped_column()
+    # Whether the Bob Addis and JFK Blowout trophies are played for in this competition.
+    trophies_enabled: Mapped[bool] = mapped_column(default=True, server_default=true())
     created_at: Mapped[dt.datetime] = mapped_column(UTCDateTime, default=utcnow)
 
     days: Mapped[list[CompetitionDay]] = relationship(

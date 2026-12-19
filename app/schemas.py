@@ -70,11 +70,13 @@ class UserUpdate(_Strict):
 class CompetitionCreate(_Strict):
     name: CompetitionName
     budget_pence: BudgetPence = 50_000
+    trophies_enabled: bool = True
 
 
 class CompetitionUpdate(_Strict):
     name: CompetitionName | None = None
     budget_pence: BudgetPence | None = None
+    trophies_enabled: bool | None = None
 
 
 class DayCreate(_Strict):
@@ -97,6 +99,7 @@ class CompetitionOut(BaseModel):
     id: int
     name: str
     budget_pence: int
+    trophies_enabled: bool
     entered: bool
 
 
