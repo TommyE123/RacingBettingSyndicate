@@ -82,6 +82,10 @@ test against the built files and deploys them to GitHub Pages. If the build or t
 nothing is deployed and the live demo stays as it was. **Actions, Demo (GitHub Pages), Run
 workflow** redeploys a release tag by hand.
 
+The same workflow also runs on pull requests that change `frontend/`, `app/` or the workflow
+itself. Those runs build the demo and run the smoke test only; the deploy job runs for release
+tags only, so a pull request can never publish anything.
+
 One-off setup, in the repository settings:
 
 1. Pages: set the source to **GitHub Actions**.

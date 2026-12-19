@@ -3,6 +3,8 @@ name: Demo (GitHub Pages)
 # Builds the public browser demo (the real UI with sample data and a mock API, see
 # frontend/src/demo/ and docs/developer/demo.md) and deploys it to GitHub Pages.
 #   - release published: deploys that release's tag (Release Please publishes one per release).
+#   - pull request: builds and smoke-tests the demo only, so a change that breaks it is caught
+#     before release. It can never deploy: the deploy job below runs for release tags only.
 #   - manual run: redeploys the release tag picked in "Use workflow from". Only release tags may
 #     deploy (the github-pages environment allows v* tags only), so a run from a branch builds and
 #     tests but its deployment is refused.
@@ -11,15 +13,22 @@ name: Demo (GitHub Pages)
 on: # yamllint disable-line rule:truthy
   release:
     types: [published]
+  pull_request:
+    paths:
+      - frontend/**
+      - app/**
+      - .github/workflows/demo-pages.yml
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# Deploy one at a time, in order; never cancel a deployment part-way.
+# Deploy one at a time, in order; never cancel a deployment part-way. Pull request runs have their
+# own group per PR (a newer push cancels the older run), so they can never queue behind, or replace
+# a pending, release deployment.
 concurrency:
-  group: demo-pages
-  cancel-in-progress: false
+  group: demo-pages${{ github.event_name == 'pull_request' && format('-pr-{0}', github.event.number) || '' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -28,7 +37,8 @@ jobs:
     timeout-minutes: 15
 
     steps:
-      # Checks out the release tag, or the branch or tag the run was started from.
+      # Checks out the release tag, the pull request's merge commit, or the branch or tag the run was
+      # started from.
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
