@@ -34,7 +34,7 @@ export default function NotFound(): React.JSX.Element {
 				<Button
 					component={RouterLink}
 					href={paths.home}
-					startIcon={<ArrowLeftIcon fontSize="var(--icon-fontSize-md)" />}
+					startIcon={<ArrowLeftIcon fontSize="var(--icon-font-size-md)" />}
 					variant="contained"
 				>
 					Go back to home
