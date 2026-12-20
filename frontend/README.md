@@ -26,14 +26,14 @@
 We also have a pro version of this product which bundles even more pages and components if you want
 to save more time and design efforts :)
 
-| Free Version (this one)  | [Devias Kit Pro](https://mui.com/store/items/devias-kit-pro/)                |
-| ------------------------ | :--------------------------------------------------------------------------- |
-| **8** Pages              | **80+** Pages                                                                |
-| ✔ Custom Authentication  | ✔ Authentication with **Amplify**, **Auth0**, **Firebase** and **Supabase**  |
-| -                        | ✔ Vite Version                                                               |
-| -                        | ✔ Dark Mode Support                                                          |
-| -                        | ✔ Complete Users Flows                                                       |
-| -                        | ✔ Premium Technical Support                                                  |
+| Free Version (this one) | [Devias Kit Pro](https://mui.com/store/items/devias-kit-pro/)               |
+|-------------------------|:----------------------------------------------------------------------------|
+| **8** Pages             | **80+** Pages                                                               |
+| ✔ Custom Authentication | ✔ Authentication with **Amplify**, **Auth0**, **Firebase** and **Supabase** |
+| -                       | ✔ Vite Version                                                              |
+| -                       | ✔ Dark Mode Support                                                         |
+| -                       | ✔ Complete Users Flows                                                      |
+| -                       | ✔ Premium Technical Support                                                 |
 
 ## Quick start
 
