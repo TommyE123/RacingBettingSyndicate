@@ -53,7 +53,7 @@ DISABLE_ERRORS_LINTERS:
 # it Prettier crashes on any file under frontend/). Global, so it finishes before any linter
 # starts; the image sets NODE_ENV=production, so development forces devDependencies.
 PRE_COMMANDS:
-  - command: corepack enable && NODE_ENV=development pnpm --dir frontend install --frozen-lockfile --ignore-scripts
+  - command: npm install -g pnpm@12.14.0 && NODE_ENV=development pnpm --dir frontend install --frozen-lockfile --ignore-scripts
     cwd: workspace
     continue_if_failed: false
 
