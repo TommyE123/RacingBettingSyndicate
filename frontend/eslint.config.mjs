@@ -8,7 +8,7 @@ import pluginUnicorn from "eslint-plugin-unicorn";
 import globals from "globals";
 import ts from "typescript-eslint";
 
-const compat = new FlatCompat();
+const compat = new FlatCompat({ baseDirectory: import.meta.dirname });
 
 /** @type {import('eslint').Linter.Config[]} */
 export default [
@@ -43,10 +43,10 @@ export default [
 	{
 		settings: {
 			"import/resolver": {
-				typescript: true,
+				typescript: { project: `${import.meta.dirname}/tsconfig.json` },
 				node: true,
 				alias: {
-					map: [["@", "./src"]],
+					map: [["@", `${import.meta.dirname}/src`]],
 					extensions: [".js", ".jsx"],
 				},
 			},
@@ -63,7 +63,7 @@ export default [
 	},
 	{
 		// Standalone CLI scripts end the process with an exit status.
-		files: ["scripts/**/*.mjs"],
+		files: ["**/scripts/**/*.mjs"],
 		rules: {
 			"unicorn/no-process-exit": "off",
 		},
