@@ -4,13 +4,13 @@
 
 import { spawnSync } from "node:child_process";
 import { existsSync, renameSync, rmSync } from "node:fs";
-import { dirname, join } from "node:path";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const apiRoute = join(root, "src", "app", "api");
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const apiRoute = path.join(root, "src", "app", "api");
 // Outside src/app, or Next.js would still find the route there.
-const aside = join(root, ".api-aside");
+const aside = path.join(root, ".api-aside");
 
 if (existsSync(aside)) {
 	console.error(`${aside} exists: a previous demo build was interrupted. Move it back to src/app/api first.`);
@@ -40,6 +40,6 @@ try {
 } finally {
 	renameSync(aside, apiRoute);
 	// The demo's build cache would otherwise be mistaken for a normal build's (tsc reads .next/types).
-	rmSync(join(root, ".next"), { force: true, recursive: true });
+	rmSync(path.join(root, ".next"), { force: true, recursive: true });
 }
 process.exit(status);
