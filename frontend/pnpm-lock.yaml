@@ -21,14 +21,14 @@ importers:
         specifier: 11.14.1
         version: 11.14.1(@emotion/react@11.14.0(@types/react@19.1.7)(react@19.1.0)(supports-color@8.1.1))(@types/react@19.1.7)(react@19.1.0)(supports-color@8.1.1)
       '@fontsource/inter':
-        specifier: 5.2.6
-        version: 5.2.6
+        specifier: 5.3.2
+        version: 5.3.2
       '@fontsource/plus-jakarta-sans':
-        specifier: 5.2.6
-        version: 5.2.6
+        specifier: 5.3.1
+        version: 5.3.1
       '@fontsource/roboto-mono':
-        specifier: 5.2.6
-        version: 5.2.6
+        specifier: 5.3.1
+        version: 5.3.1
       '@hookform/resolvers':
         specifier: 5.9.2
         version: 5.9.2(@sinclair/typebox@0.34.33)(react-hook-form@7.57.0(react@19.1.0))(zod@3.25.76)
@@ -479,14 +479,14 @@ packages:
     resolution: {integrity: sha512-0J+zgWxHN+xXONWIyPWKFMgVuJoZuGiIFu8yxk7RJjxkzpGmyja5wRFqZIVtjDVOQpV+Rw0iOAjYPE2eQyjr0w==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
 
-  '@fontsource/inter@5.2.6':
-    resolution: {integrity: sha512-CZs9S1CrjD0jPwsNy9W6j0BhsmRSQrgwlTNkgQXTsAeDRM42LBRLo3eo9gCzfH4GvV7zpyf78Ozfl773826csw==}
+  '@fontsource/inter@5.3.2':
+    resolution: {integrity: sha512-I+pXQo1WKffhFiryhbijhnUhoTYAy5WXaAXrRWe7VzMFEKUyQEnSrbNB3IogsYpw1rD0RUNm5SzrV5CCuBMQ7w==}
 
-  '@fontsource/plus-jakarta-sans@5.2.6':
-    resolution: {integrity: sha512-mvUiz1ta3bCVhP/DPmAOmuzhHQi6ddOo1GgaW58rpojr510Rx9BkqXqcnMhGEOMZZB3+84frvfFmw/jKCctHLw==}
+  '@fontsource/plus-jakarta-sans@5.3.1':
+    resolution: {integrity: sha512-69CJHuzGRXTqjLASkPMomwWcv/DBC34jMnQulLyag+2hjfFtcCg8MwRcCgquIVRPx99AZq3rqvKBDOu8a/WCaQ==}
 
-  '@fontsource/roboto-mono@5.2.6':
-    resolution: {integrity: sha512-fLCa3zs9XruKE8Fdbq0UWB0wqTi5dzi09QsnW7HgTwwnSVDZ3nH+X7Qg7l0yeIZs+E472cKE3RUD21ZnaXk4Zg==}
+  '@fontsource/roboto-mono@5.3.1':
+    resolution: {integrity: sha512-yjxz2b7hK2UgC+cL2GTslEH5lQwSiG9kjryGvUek1lySCq/3Z04k4CqDeho0CAEo/v9zGDXK7HFZ/F3tt47HsA==}
 
   '@hookform/resolvers@5.9.2':
     resolution: {integrity: sha512-RtjTnZqsC38s4NKp2XO3fD8IA5uyN4tB7McQ5C6uiMPcV+WWO8F+wVa3e+BXUpH2ScgxghAlwFRMVqjT9WChAQ==}
@@ -4091,11 +4091,11 @@ snapshots:
       '@eslint/core': 0.14.0
       levn: 0.4.1
 
-  '@fontsource/inter@5.2.6': {}
+  '@fontsource/inter@5.3.2': {}
 
-  '@fontsource/plus-jakarta-sans@5.2.6': {}
+  '@fontsource/plus-jakarta-sans@5.3.1': {}
 
-  '@fontsource/roboto-mono@5.2.6': {}
+  '@fontsource/roboto-mono@5.3.1': {}
 
   '@hookform/resolvers@5.9.2(@sinclair/typebox@0.34.33)(react-hook-form@7.57.0(react@19.1.0))(zod@3.25.76)':
     dependencies:
