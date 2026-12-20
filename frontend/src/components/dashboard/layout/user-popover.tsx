@@ -61,19 +61,19 @@ export function UserPopover({ anchorEl, onClose, open }: UserPopoverProps): Reac
       <MenuList disablePadding sx={{ p: '8px', '& .MuiMenuItem-root': { borderRadius: 1 } }}>
         <MenuItem component={RouterLink} href={paths.dashboard.account} onClick={onClose}>
           <ListItemIcon>
-            <UserIcon fontSize="var(--icon-fontSize-md)" />
+            <UserIcon fontSize="var(--icon-font-size-md)" />
           </ListItemIcon>
           My account
         </MenuItem>
         <MenuItem component={RouterLink} href={paths.dashboard.rules} onClick={onClose}>
           <ListItemIcon>
-            <BookOpenIcon fontSize="var(--icon-fontSize-md)" />
+            <BookOpenIcon fontSize="var(--icon-font-size-md)" />
           </ListItemIcon>
           Rules
         </MenuItem>
         <MenuItem onClick={handleSignOut}>
           <ListItemIcon>
-            <SignOutIcon fontSize="var(--icon-fontSize-md)" />
+            <SignOutIcon fontSize="var(--icon-font-size-md)" />
           </ListItemIcon>
           Sign out
         </MenuItem>

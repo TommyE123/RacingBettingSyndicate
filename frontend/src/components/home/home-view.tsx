@@ -97,7 +97,7 @@ function Home({ competition }: { competition: CompetitionDetail }): React.JSX.El
             <StatCard
               caption={`of ${table.rows.length} · ${me.days_won} day${me.days_won === 1 ? '' : 's'} won`}
               color="#f5a524"
-              icon={<TrophyIcon fontSize="var(--icon-fontSize-lg)" />}
+              icon={<TrophyIcon fontSize="var(--icon-font-size-lg)" />}
               label="Position"
               value={ordinal(me.rank)}
             />
@@ -106,7 +106,7 @@ function Home({ competition }: { competition: CompetitionDetail }): React.JSX.El
             <StatCard
               caption={`${formatPence(me.returned_pence)} back from ${formatPence(me.staked_pence)}`}
               color="var(--mui-palette-success-main)"
-              icon={<TrendUpIcon fontSize="var(--icon-fontSize-lg)" />}
+              icon={<TrendUpIcon fontSize="var(--icon-font-size-lg)" />}
               label="Profit / loss"
               value={formatProfit(me.profit_pence)}
               valueColor={profitColor(me.profit_pence)}
@@ -115,7 +115,7 @@ function Home({ competition }: { competition: CompetitionDetail }): React.JSX.El
           <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
             <StatCard
               color="var(--mui-palette-info-main)"
-              icon={<WalletIcon fontSize="var(--icon-fontSize-lg)" />}
+              icon={<WalletIcon fontSize="var(--icon-font-size-lg)" />}
               label="Left to bet"
               value={formatPence(me.remaining_pence)}
               valueColor={me.remaining_pence < 0 ? 'error.main' : undefined}
@@ -149,7 +149,7 @@ function Home({ competition }: { competition: CompetitionDetail }): React.JSX.El
                 )
               }
               color="var(--mui-palette-warning-main)"
-              icon={<CoinsIcon fontSize="var(--icon-fontSize-lg)" />}
+              icon={<CoinsIcon fontSize="var(--icon-font-size-lg)" />}
               label="Returns due"
               value={me.pending_returns}
             />
@@ -186,7 +186,7 @@ function Home({ competition }: { competition: CompetitionDetail }): React.JSX.El
                     {table.daily_winners.map((winner) => (
                       <Stack direction="row" key={winner.day_id} spacing={1.5} sx={{ alignItems: 'center' }}>
                         <Avatar sx={{ bgcolor: 'var(--mui-palette-success-main)', height: 32, width: 32 }}>
-                          <TrophyIcon fontSize="var(--icon-fontSize-md)" />
+                          <TrophyIcon fontSize="var(--icon-font-size-md)" />
                         </Avatar>
                         <Box sx={{ flex: '1 1 auto' }}>
                           <Typography variant="subtitle2">

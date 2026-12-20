@@ -88,7 +88,7 @@ function NavItem({ href, icon, matcher, pathname, title, onNavigate }: NavItemPr
         {Icon ? (
           <Icon
             fill={active ? 'var(--NavItem-icon-active-color)' : 'var(--NavItem-icon-color)'}
-            fontSize="var(--icon-fontSize-md)"
+            fontSize="var(--icon-font-size-md)"
             weight={active ? 'fill' : undefined}
           />
         ) : null}
