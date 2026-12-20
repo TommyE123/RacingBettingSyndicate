@@ -93,10 +93,10 @@ JAVASCRIPT_PRETTIER_FILE_EXTENSIONS:
   [".js", ".jsx", ".mjs", ".ts", ".tsx", ".css"]
 JAVASCRIPT_PRETTIER_FILTER_REGEX_INCLUDE: "frontend/"
 JAVASCRIPT_PRETTIER_PRE_COMMANDS:
-  # frontend/prettier.config.mjs loads @ianvs/prettier-plugin-sort-imports, a devDependency that
-  # Prettier resolves from frontend/node_modules. The frontend uses pnpm, so install with it
-  # (NODE_ENV=development keeps devDependencies despite the image's NODE_ENV=production).
-  - command: "npm install -g pnpm@10.28.0 && cd frontend && NODE_ENV=development pnpm install --frozen-lockfile --ignore-scripts"
+  # frontend/prettier.config.mjs loads @ianvs/prettier-plugin-sort-imports, and MegaLinter's
+  # Prettier resolves plugins from the workspace root, not from frontend/node_modules. Keep the
+  # version in step with frontend/package.json.
+  - command: "npm install --no-save --no-package-lock @ianvs/prettier-plugin-sort-imports@4.4.2"
     cwd: workspace
     continue_if_failed: false
 
