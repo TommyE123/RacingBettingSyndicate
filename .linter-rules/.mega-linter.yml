@@ -49,10 +49,11 @@ DISABLE_ERRORS_LINTERS:
 
 # One shared frontend install for every linter that needs it: ESLint and its plugins, and
 # Prettier's @ianvs/prettier-plugin-sort-imports from frontend/prettier.config.mjs (without
-# it Prettier crashes on any file under frontend/). Global, so it finishes before any linter
+# it Prettier crashes on any file under frontend/). Prettier resolves plugins from the
+# workspace root, hence the node_modules symlink. Global, so it finishes before any linter
 # starts; the image sets NODE_ENV=production, so development forces devDependencies.
 PRE_COMMANDS:
-  - command: npm install -g pnpm@12.14.0 && NODE_ENV=development pnpm --dir frontend install --frozen-lockfile --ignore-scripts
+  - command: npm install -g pnpm@12.14.0 && NODE_ENV=development pnpm --dir frontend install --frozen-lockfile --ignore-scripts && ln -sfn frontend/node_modules node_modules
     cwd: workspace
     continue_if_failed: false
 
