@@ -41,7 +41,6 @@ DISABLE_ERRORS_LINTERS:
   - JAVASCRIPT_ES
   - JAVASCRIPT_PRETTIER
   - JSON_PRETTIER
-  - MARKDOWN_MARKDOWNLINT
   - REPOSITORY_TRIVY
 
 # ---------------------------------------------------------------------------
@@ -101,6 +100,9 @@ JAVASCRIPT_PRETTIER_FILTER_REGEX_INCLUDE: "frontend/"
 # ---------------------------------------------------------------------------
 
 MARKDOWN_MARKDOWNLINT_CONFIG_FILE: ".markdownlint.jsonc"
+# Verbatim upstream files from the Devias Kit import (see frontend/SOURCE.md): the licence text
+# and changelog are kept unedited, so they are not linted.
+MARKDOWN_MARKDOWNLINT_FILTER_REGEX_EXCLUDE: '(^|/)frontend/(CHANGELOG|LICENSE)\.md$'
 
 # ---------------------------------------------------------------------------
 # YAML
