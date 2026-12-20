@@ -1,3 +1,3 @@
-import type { ApiUser } from './api';
+import type { ApiUser } from "./api";
 
 export type User = ApiUser;
