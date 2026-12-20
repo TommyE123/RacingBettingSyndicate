@@ -61,6 +61,13 @@ export default [
 			"unicorn/no-array-reduce": "off",
 		},
 	},
+	{
+		// Standalone CLI scripts end the process with an exit status.
+		files: ["scripts/**/*.mjs"],
+		rules: {
+			"unicorn/no-process-exit": "off",
+		},
+	},
 	pluginReact.configs.flat.recommended,
 	{
 		settings: {
