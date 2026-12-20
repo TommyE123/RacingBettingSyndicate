@@ -32,13 +32,12 @@ DISABLE_LINTERS:
 
 # Report-only linters (run and report, but never fail the build). ACTION_ZIZMOR runs the
 # auditor persona and stays report-only while findings remain: the main-only workflows'
-# secrets need GitHub Environments. Making the frontend linters blocking is tracked in #6,
-# and Trivy in #5.
+# secrets need GitHub Environments. Making the other frontend linters blocking is tracked in
+# #6, and Trivy in #5.
 DISABLE_ERRORS_LINTERS:
   - ACTION_ZIZMOR
   - CSS_STYLELINT
   - EDITORCONFIG_EDITORCONFIG_CHECKER
-  - JAVASCRIPT_ES
   - JAVASCRIPT_PRETTIER
   - JSON_PRETTIER
   - REPOSITORY_TRIVY
@@ -77,16 +76,19 @@ JAVASCRIPT_DEFAULT_STYLE: prettier
 # project-local packages (e.g. eslint-config-next) resolved from
 # frontend/node_modules rather than MegaLinter's own bundled npm install.
 # JAVASCRIPT_ES also lints .ts/.tsx here, so the TYPESCRIPT, JSX and TSX
-# descriptors are disabled above. Revisit when the frontend's ESLint setup exists.
+# descriptors are disabled above.
 JAVASCRIPT_ES_CLI_EXECUTABLE: ["frontend/node_modules/.bin/eslint"]
 JAVASCRIPT_ES_CONFIG_FILE: "frontend/eslint.config.mjs"
 JAVASCRIPT_ES_FILE_EXTENSIONS: [".js", ".jsx", ".mjs", ".ts", ".tsx"]
 JAVASCRIPT_ES_FILTER_REGEX_INCLUDE: "frontend/"
 JAVASCRIPT_ES_PRE_COMMANDS:
-  # NODE_ENV=development forces npm to install devDependencies (eslint and
-  # its plugins) even though MegaLinter's image sets NODE_ENV=production.
-  # Skipped until the frontend has a lockfile.
-  - command: "[ ! -f frontend/package-lock.json ] || NODE_ENV=development npm ci --prefix frontend"
+  # The frontend uses pnpm (frontend/pnpm-lock.yaml, no package-lock.json), so install the
+  # pinned pnpm (as in frontend/Dockerfile) and then from the lockfile. NODE_ENV=development
+  # forces pnpm to install devDependencies (eslint and its plugins) even though MegaLinter's
+  # image sets NODE_ENV=production.
+  - command: >-
+      npm install --global pnpm@12.14.0 &&
+      NODE_ENV=development pnpm --dir frontend install --frozen-lockfile
     cwd: workspace
     continue_if_failed: false
 
