@@ -40,7 +40,7 @@ export function StandingsTable({ standings, compact }: { standings: Standings; c
 	const days = competition?.days ?? [];
 	const bob = new Set(standings.bob_addis_user_ids);
 	const jfk = new Set(standings.jfk_user_ids);
-	const showTrophies = standings.totals.slip_count > 0;
+	const showTrophies = standings.trophies_enabled && standings.totals.slip_count > 0;
 
 	if (standings.rows.length === 0) {
 		return (
@@ -148,7 +148,10 @@ export function StandingsTable({ standings, compact }: { standings: Standings; c
 	);
 }
 
-export function TrophyHolders({ standings }: { standings: Standings }): React.JSX.Element {
+export function TrophyHolders({ standings }: { standings: Standings }): React.JSX.Element | null {
+	if (!standings.trophies_enabled) {
+		return null;
+	}
 	const name = (ids: number[]): string =>
 		ids.map((id) => standings.rows.find((row) => row.user_id === id)?.display_name ?? "?").join(" & ") || "—";
 	const settled = standings.totals.slip_count > 0;

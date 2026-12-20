@@ -10,6 +10,7 @@ import CardContent from "@mui/material/CardContent";
 import CardHeader from "@mui/material/CardHeader";
 import Checkbox from "@mui/material/Checkbox";
 import Divider from "@mui/material/Divider";
+import FormControlLabel from "@mui/material/FormControlLabel";
 import Grid from "@mui/material/Grid";
 import IconButton from "@mui/material/IconButton";
 import List from "@mui/material/List";
@@ -18,6 +19,7 @@ import ListItemButton from "@mui/material/ListItemButton";
 import ListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
 import Stack from "@mui/material/Stack";
+import Switch from "@mui/material/Switch";
 import TextField from "@mui/material/TextField";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
@@ -60,6 +62,9 @@ function CompetitionDetailPage(): React.JSX.Element {
 	const users = useApi<ApiUser[]>("/api/admin/users");
 	const [name, setName] = React.useState("");
 	const [budget, setBudget] = React.useState("");
+	const [trophies, setTrophies] = React.useState(true);
+	// True once the admin flips the switch, so a save only sends a trophy setting they chose.
+	const [trophiesChanged, setTrophiesChanged] = React.useState(false);
 	const [newDate, setNewDate] = React.useState("");
 	const [newLabel, setNewLabel] = React.useState("");
 	const [busy, setBusy] = React.useState(false);
@@ -69,6 +74,8 @@ function CompetitionDetailPage(): React.JSX.Element {
 		if (detail.data) {
 			setName(detail.data.name);
 			setBudget(penceToInput(detail.data.budget_pence));
+			setTrophies(detail.data.trophies_enabled);
+			setTrophiesChanged(false);
 		}
 	}, [detail.data]);
 
@@ -123,12 +130,22 @@ function CompetitionDetailPage(): React.JSX.Element {
 			() =>
 				api(`/api/admin/competitions/${data.id}`, {
 					method: "PATCH",
-					json: { name: name.trim(), budget_pence: pence },
+					json: {
+						name: name.trim(),
+						budget_pence: pence,
+						...(trophiesChanged ? { trophies_enabled: trophies } : {}),
+					},
 				}),
 			"Competition saved"
-		).catch(() => {
-			// run reports its own errors
-		});
+		)
+			.then((saved) => {
+				if (saved) {
+					setTrophiesChanged(false);
+				}
+			})
+			.catch(() => {
+				// run reports its own errors
+			});
 	};
 
 	const addDay = (): void => {
@@ -232,6 +249,19 @@ function CompetitionDetailPage(): React.JSX.Element {
 											setBudget(text);
 										}}
 										value={budget}
+									/>
+									<FormControlLabel
+										control={
+											<Switch
+												checked={trophies}
+												disabled={locked}
+												onChange={(event) => {
+													setTrophies(event.target.checked);
+													setTrophiesChanged(true);
+												}}
+											/>
+										}
+										label="Play for the Bob Addis and JFK Blowout trophies"
 									/>
 									<div>
 										<Button disabled={locked} onClick={saveDetails} variant="contained">

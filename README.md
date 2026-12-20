@@ -18,7 +18,8 @@ What exists so far:
   from prices. Changing what was bet (stake, type, each way or a horse's day)
   clears the return so it is entered again; correcting a name, race time or
   note keeps it
-- the leaderboard, daily winners, both trophies, and statistics, all worked out from the slips
+- the leaderboard, daily winners, both trophies (switched on or off per competition), and
+  statistics, all worked out from the slips
 - an audit log of every change, recording who made it and when
 
 Going over the budget needs a confirmation and is flagged. Void slips are kept, not deleted.

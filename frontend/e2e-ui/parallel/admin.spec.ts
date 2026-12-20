@@ -41,6 +41,22 @@ test.describe("admin", () => {
 		}
 	);
 
+	test("an admin turns the trophies off for a competition", { tag: "@admin" }, async ({ page, data }) => {
+		const admin = await data.createUser("admin");
+		const competition = await data.createCompetition();
+		await signIn(page, admin);
+
+		await page.goto(`/dashboard/admin/competitions/${competition.id}`);
+		const trophies = page.getByLabel("Play for the Bob Addis and JFK Blowout trophies");
+		await expect(trophies).toBeChecked();
+		await trophies.uncheck();
+		await page.getByRole("button", { name: "Save" }).first().click();
+		await expect(page.getByText("Competition saved")).toBeVisible();
+
+		await page.reload();
+		await expect(page.getByLabel("Play for the Bob Addis and JFK Blowout trophies")).not.toBeChecked();
+	});
+
 	test("a member cannot reach the admin pages", { tag: ["@smoke", "@admin"] }, async ({ page, data }) => {
 		const member = await data.createUser();
 		await signIn(page, member);

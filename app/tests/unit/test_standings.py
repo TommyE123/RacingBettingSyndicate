@@ -55,12 +55,27 @@ def test_standings_totals_and_ranks(member, played):
     assert jacko["budget_status"] == mo["budget_status"] == "under"
     assert table["bob_addis_user_ids"] == [played["jacko"]]
     assert table["jfk_user_ids"] == [2]
+    assert table["trophies_enabled"] is True
     assert table["totals"] == {
         "staked_pence": 16_000,
         "returned_pence": 33_650,
         "pending_returns": 1,
         "slip_count": 4,
     }
+
+
+def test_no_trophy_holders_when_trophies_are_off(admin, member, played):
+    turned_off = admin.patch(
+        f"/api/admin/competitions/{played['id']}", json={"trophies_enabled": False}
+    )
+    assert turned_off.status_code == 200
+    table = standings(member, played)
+    assert table["trophies_enabled"] is False
+    assert table["bob_addis_user_ids"] == []
+    assert table["jfk_user_ids"] == []
+    # Everything else is unchanged.
+    assert [row["rank"] for row in table["rows"]] == [1, 2]
+    assert table["daily_winners"]
 
 
 def test_stakes_count_on_the_day_placed_and_returns_on_the_last_leg(member, played):

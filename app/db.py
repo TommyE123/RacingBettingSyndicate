@@ -3,7 +3,7 @@
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import DateTime, Engine, create_engine, event
+from sqlalchemy import DateTime, Engine, create_engine, event, inspect, text
 from sqlalchemy.orm import DeclarativeBase
 from sqlalchemy.pool import StaticPool
 from sqlalchemy.types import TypeDecorator
@@ -57,3 +57,16 @@ def make_engine(database_url: str) -> Engine:
         connection.exec_driver_sql("BEGIN IMMEDIATE")
 
     return engine
+
+
+def upgrade_schema(engine: Engine) -> None:
+    """Add columns that older databases lack, since `create_all` never alters existing tables."""
+    columns = {column["name"] for column in inspect(engine).get_columns("competitions")}
+    if "trophies_enabled" not in columns:
+        with engine.begin() as connection:
+            connection.execute(
+                text(
+                    "ALTER TABLE competitions "
+                    "ADD COLUMN trophies_enabled BOOLEAN NOT NULL DEFAULT 1"
+                )
+            )

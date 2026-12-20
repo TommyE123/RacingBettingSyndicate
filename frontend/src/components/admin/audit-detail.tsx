@@ -41,6 +41,7 @@ const LABELS: Record<string, string> = {
 	unit_stake_pence: "Stake per bet",
 	return_pence: "Return",
 	budget_pence: "Budget",
+	trophies_enabled: "Trophies",
 	stated_total_pence: "Written total",
 	line_count: "Bets",
 	bet_type: "Bet type",

@@ -258,7 +258,13 @@ function ledgerInputs(state: DemoState): Parameters<typeof standings> {
 	const entrants = state.entries
 		.filter((entry) => entry.competition_id === competition.id)
 		.map((entry) => ({ user_id: entry.user_id, display_name: nameOf(state, entry.user_id) }));
-	return [competition.budget_pence, state.days, entrants, state.slips.filter((slip) => !slip.voided_at)];
+	return [
+		competition.budget_pence,
+		state.days,
+		entrants,
+		state.slips.filter((slip) => !slip.voided_at),
+		competition.trophies_enabled,
+	];
 }
 
 const routes: [string, RegExp, Handler][] = [

@@ -14,6 +14,7 @@ export interface CompetitionSummary {
 	id: number;
 	name: string;
 	budget_pence: number;
+	trophies_enabled: boolean;
 	entered: boolean;
 }
 
@@ -160,6 +161,7 @@ export interface DailyWinner {
 
 export interface Standings {
 	budget_pence: number;
+	trophies_enabled: boolean;
 	rows: StandingRow[];
 	daily_winners: DailyWinner[];
 	bob_addis_user_ids: number[];

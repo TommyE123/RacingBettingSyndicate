@@ -12,8 +12,10 @@ import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
+import FormControlLabel from "@mui/material/FormControlLabel";
 import Grid from "@mui/material/Grid";
 import Stack from "@mui/material/Stack";
+import Switch from "@mui/material/Switch";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { PlusIcon } from "@phosphor-icons/react/dist/ssr/Plus";
@@ -82,7 +84,7 @@ function Competitions(): React.JSX.Element {
 												{item.id === competition?.id ? <Chip color="primary" label="Showing" size="small" /> : null}
 											</Stack>
 											<Typography color="text.secondary" variant="body2">
-												{formatPence(item.budget_pence)} budget each
+												{formatPence(item.budget_pence)} budget each{item.trophies_enabled ? "" : " · no trophies"}
 											</Typography>
 											<Typography color="primary" variant="body2">
 												Manage days and entries →
@@ -125,6 +127,7 @@ function NewCompetitionDialog({
 	const { select } = useCompetition();
 	const [name, setName] = React.useState("");
 	const [budget, setBudget] = React.useState("500");
+	const [trophies, setTrophies] = React.useState(true);
 	const [busy, setBusy] = React.useState(false);
 	const [error, setError] = React.useState<string | null>(null);
 
@@ -132,6 +135,7 @@ function NewCompetitionDialog({
 		if (open) {
 			setName(`Cheltenham ${new Date().getFullYear() + (new Date().getMonth() > 2 ? 1 : 0)}`);
 			setBudget("500");
+			setTrophies(true);
 			setError(null);
 		}
 	}, [open]);
@@ -147,7 +151,7 @@ function NewCompetitionDialog({
 		try {
 			const created = await api<CompetitionSummary>("/api/admin/competitions", {
 				method: "POST",
-				json: { name: name.trim(), budget_pence: pence },
+				json: { name: name.trim(), budget_pence: pence, trophies_enabled: trophies },
 			});
 			notify(`${created.name} created. Now add its days and enter everyone.`);
 			onCreated(created);
@@ -180,6 +184,17 @@ function NewCompetitionDialog({
 							setBudget(text);
 						}}
 						value={budget}
+					/>
+					<FormControlLabel
+						control={
+							<Switch
+								checked={trophies}
+								onChange={(event) => {
+									setTrophies(event.target.checked);
+								}}
+							/>
+						}
+						label="Play for the trophies"
 					/>
 					{error ? <Alert severity="error">{error}</Alert> : null}
 				</Stack>

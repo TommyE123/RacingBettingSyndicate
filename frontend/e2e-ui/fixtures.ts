@@ -30,6 +30,8 @@ export interface TestCompetition {
 
 export interface CompetitionOptions {
 	budgetPence?: number;
+	// Whether the competition plays for the trophies. Defaults to true.
+	trophies?: boolean;
 	// Labels of the days to add, one day apart from today. Defaults to one day.
 	days?: string[];
 	entrants?: TestUser[];
@@ -144,10 +146,12 @@ export const test = base.extend<{ data: TestData }, { adminApi: APIRequestContex
 				return { id: created.id, username, displayName, password, role };
 			},
 
-			createCompetition: async ({ budgetPence = 50_000, days = ["Day 1"], entrants = [] } = {}) => {
+			createCompetition: async ({ budgetPence = 50_000, trophies = true, days = ["Day 1"], entrants = [] } = {}) => {
 				const name = uniqueName("cup");
 				const created = await json<{ id: number }>(
-					await adminApi.post("/api/admin/competitions", { data: { name, budget_pence: budgetPence } }),
+					await adminApi.post("/api/admin/competitions", {
+						data: { name, budget_pence: budgetPence, trophies_enabled: trophies },
+					}),
 					`Creating competition ${name}`
 				);
 				const competition: TestCompetition = { id: created.id, name, budgetPence, days: [] };
