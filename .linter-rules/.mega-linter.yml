@@ -40,7 +40,6 @@ DISABLE_ERRORS_LINTERS:
   - EDITORCONFIG_EDITORCONFIG_CHECKER
   - JAVASCRIPT_ES
   - JAVASCRIPT_PRETTIER
-  - JSON_PRETTIER
   - REPOSITORY_TRIVY
   - YAML_PRETTIER
 
@@ -93,6 +92,11 @@ JAVASCRIPT_ES_PRE_COMMANDS:
 JAVASCRIPT_PRETTIER_FILE_EXTENSIONS:
   [".js", ".jsx", ".mjs", ".ts", ".tsx", ".css"]
 JAVASCRIPT_PRETTIER_FILTER_REGEX_INCLUDE: "frontend/"
+
+# JSON uses its own plugin-free Prettier config: the frontend's prettier.config.mjs needs
+# @ianvs/prettier-plugin-sort-imports, which the MegaLinter image lacks, and its tabs would
+# fight pnpm's 2-space package.json.
+JSON_PRETTIER_CONFIG_FILE: ".prettierrc-json.json"
 
 # ---------------------------------------------------------------------------
 # Markdown
