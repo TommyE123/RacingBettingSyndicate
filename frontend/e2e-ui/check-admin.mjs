@@ -6,25 +6,25 @@
 const { UI_E2E_BASE_URL: baseUrl, UI_E2E_ADMIN_USERNAME: username, UI_E2E_ADMIN_PASSWORD: password } = process.env;
 
 try {
-  const response = await fetch(new URL('/api/auth/login', baseUrl), {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ username, password }),
-    // A host that drops packets would otherwise hang for minutes; a timeout counts as unreachable.
-    signal: AbortSignal.timeout(15_000),
-  });
-  if (response.ok) {
-    const user = await response.json().catch(() => null);
-    if (user?.role !== 'admin') {
-      console.error(`${username} signed in but is not an administrator (role: ${user?.role ?? 'unknown'})`);
-      process.exitCode = 1;
-    }
-  } else {
-    console.error(`Signing in as ${username} returned HTTP ${response.status}`);
-    process.exitCode = 1;
-  }
+	const response = await fetch(new URL("/api/auth/login", baseUrl), {
+		method: "POST",
+		headers: { "content-type": "application/json" },
+		body: JSON.stringify({ username, password }),
+		// A host that drops packets would otherwise hang for minutes; a timeout counts as unreachable.
+		signal: AbortSignal.timeout(15_000),
+	});
+	if (response.ok) {
+		const user = await response.json().catch(() => null);
+		if (user?.role !== "admin") {
+			console.error(`${username} signed in but is not an administrator (role: ${user?.role ?? "unknown"})`);
+			process.exitCode = 1;
+		}
+	} else {
+		console.error(`Signing in as ${username} returned HTTP ${response.status}`);
+		process.exitCode = 1;
+	}
 } catch (error) {
-  const cause = error.cause?.code ?? error.cause?.errors?.[0]?.code ?? error.message;
-  console.error(`Could not reach ${baseUrl}: ${cause}`);
-  process.exitCode = 2;
+	const cause = error.cause?.code ?? error.cause?.errors?.[0]?.code ?? error.message;
+	console.error(`Could not reach ${baseUrl}: ${cause}`);
+	process.exitCode = 2;
 }

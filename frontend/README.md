@@ -1,90 +1,32 @@
-## [Devias Kit - React](https://material-kit-react.devias.io/)
+# RacingBettingSyndicate frontend
 
-![license](https://img.shields.io/badge/license-MIT-blue.svg)
+The Next.js (App Router) web UI for the syndicate. It reaches the FastAPI backend through its
+`/api` proxy route, using `BACKEND_URL` (default `http://localhost:8420`).
 
-[![Devias Kit - React](https://github.com/devias-io/material-kit-react/blob/main/public/assets/thumbnail.png)](https://material-kit-react.devias.io/)
-
-> Free React Admin Dashboard made with [MUI's](https://mui.com) components, [React](https://reactjs.org) and of course [Next.js](https://github.com/vercel/next.js) to boost your app development process!
-
-## Pages 
-
-- [Dashboard](https://material-kit-react.devias.io)
-- [Customers](https://material-kit-react.devias.io/dashboard/customers)
-- [Integrations](https://material-kit-react.devias.io/dashboard/integrations)
-- [Settings](https://material-kit-react.devias.io/dashboard/settings)
-- [Account](https://material-kit-react.devias.io/dashboard/account)
-- [Sign In](https://material-kit-react.devias.io/auth/sign-in)
-- [Sign Up](https://material-kit-react.devias.io/auth/sign-up)
-- [Reset Password](https://material-kit-react.devias.io/auth/reset-password)
-
-## Free Figma Community File
-
-- [Duplicate File](https://www.figma.com/file/b3L1Np4RYiicZAOMopHNkm/Devias-Dashboard-Design-Library-Kit)
-
-## Upgrade to PRO Version
-
-We also have a pro version of this product which bundles even more pages and components if you want
-to save more time and design efforts :)
-
-| Free Version (this one)  | [Devias Kit Pro](https://mui.com/store/items/devias-kit-pro/)                |
-| ------------------------ | :--------------------------------------------------------------------------- |
-| **8** Pages              | **80+** Pages                                                                |
-| ✔ Custom Authentication  | ✔ Authentication with **Amplify**, **Auth0**, **Firebase** and **Supabase**  |
-| -                        | ✔ Vite Version                                                               |
-| -                        | ✔ Dark Mode Support                                                          |
-| -                        | ✔ Complete Users Flows                                                       |
-| -                        | ✔ Premium Technical Support                                                  |
+It started from the Devias Kit Free baseline (Material Kit React, MIT). See `SOURCE.md` for the
+import details and `LICENSE.md` for the licence.
 
 ## Quick start
 
-- Clone the repo: `git clone https://github.com/devias-io/material-kit-react.git`
-- Make sure your Node.js and npm versions are up to date
-- Install dependencies: `npm install` or `yarn`
-- Start the server: `npm run dev` or `yarn dev`
-- Open browser: `http://localhost:3000`
+Run these from `frontend/`. The project uses pnpm, so enable it first with `corepack enable`
+(or `npm install -g pnpm@12.14.0`).
 
-## File Structure
+- Install dependencies: `pnpm install --frozen-lockfile`
+- Start the dev server on port 3420: `pnpm dev -p 3420`
+- Build for production: `pnpm build`
+- Lint and type-check: `pnpm lint` and `pnpm typecheck`
 
-Within the download you'll find the following directories and files:
+## Tests
 
-```
-┌── .editorconfig
-├── .eslintrc.js
-├── .gitignore
-├── CHANGELOG.md
-├── LICENSE.md
-├── next-env.d.ts
-├── next.config.js
-├── package.json
-├── README.md
-├── tsconfig.json
-├── public
-└── src
-	├── components
-	├── contexts
-	├── hooks
-	├── lib
-	├── styles
-	├── types
-	└── app
-		├── layout.tsx
-		├── page.tsx
-		├── auth
-		└── dashboard
-```
+- Browser demo (static export with a mock API): `pnpm build:demo`, then `pnpm test:demo-e2e`.
+- UI end-to-end tests: `bash e2e-ui/run.sh [scope] [mode]`.
 
-## Resources
+See the repository `README.md` for the full set of commands and settings.
 
-- More freebies like this one: https://devias.io
+## Layout
 
-## Reporting Issues:
-
-- [Github Issues Page](https://github.com/devias-io/material-kit-react/issues)
-
-## License
-
-- Licensed under [MIT](https://github.com/devias-io/material-kit-react/blob/main/LICENSE.md)
-
-## Contact Us
-
-- Email Us: support@deviasio.zendesk.com
+- `src/app`: App Router pages, layouts and the `/api` proxy route.
+- `src/components`, `src/contexts`, `src/hooks`, `src/lib`: shared UI and helpers.
+- `src/demo`: the mock API used by the browser demo.
+- `e2e-ui`, `e2e-demo`: Playwright specs.
+- `public`: static assets.
