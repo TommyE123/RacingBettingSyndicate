@@ -35,7 +35,6 @@ DISABLE_LINTERS:
 # secrets need GitHub Environments. Making Trivy blocking is tracked in #5.
 DISABLE_ERRORS_LINTERS:
   - ACTION_ZIZMOR
-  - EDITORCONFIG_EDITORCONFIG_CHECKER
   - REPOSITORY_TRIVY
 
 # ---------------------------------------------------------------------------
