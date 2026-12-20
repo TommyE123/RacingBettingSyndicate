@@ -45,7 +45,6 @@ DISABLE_ERRORS_LINTERS:
   - MARKDOWN_MARKDOWNLINT
   - REPOSITORY_TRIVY
   - YAML_PRETTIER
-  - YAML_YAMLLINT
 
 # ---------------------------------------------------------------------------
 # Global MegaLinter configuration
