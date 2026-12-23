@@ -1,12 +1,16 @@
+import json
 from datetime import timedelta
+from unittest.mock import Mock
 
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.db import utcnow
 from app.deps import SESSION_COOKIE
-from app.models import AuthSession
+from app.models import AuditLog, AuthSession
+from app.sign_in_limit import MAX_FAILURES, WINDOW_SECONDS, SignInLimiter
 
 from .conftest import ADMIN_PASSWORD, ADMIN_USERNAME, MEMBER_PASSWORD, make_user, sign_in
 
@@ -145,3 +149,111 @@ def test_change_password_rejects_a_short_password(member):
 
 def test_login_is_audited(admin, audit_actions):
     assert audit_actions() == ["user.bootstrapped", "auth.login"]
+
+
+@pytest.fixture
+def clock(app):
+    """The sign-in limiter's clock, in seconds. Set ``clock.now`` to move it."""
+
+    class Clock:
+        now = 1000.0
+
+    app.state.sign_in_limiter = SignInLimiter(clock=lambda: Clock.now)
+    return Clock
+
+
+def fail_sign_in(client, username, times=MAX_FAILURES):
+    return [login(client, username, "not-the-password") for _ in range(times)]
+
+
+def test_repeated_failures_lock_the_username_even_with_the_right_password(anon):
+    assert [r.status_code for r in fail_sign_in(anon, ADMIN_USERNAME)] == [401] * MAX_FAILURES
+    refused = login(anon, ADMIN_USERNAME, ADMIN_PASSWORD)
+    assert refused.status_code == 429
+    assert refused.json() == {"detail": "Too many attempts. Try again in a few minutes."}
+    assert "set-cookie" not in refused.headers
+
+
+def test_a_locked_username_costs_no_password_check(anon, monkeypatch):
+    fail_sign_in(anon, ADMIN_USERNAME)
+    verify = Mock()
+    monkeypatch.setattr("app.routers.auth.verify_password", verify)
+    assert login(anon, ADMIN_USERNAME, ADMIN_PASSWORD).status_code == 429
+    verify.assert_not_called()
+
+
+def test_lock_out_ignores_case_and_spaces_in_the_username(anon):
+    fail_sign_in(anon, f" {ADMIN_USERNAME.upper()} ")
+    assert login(anon, ADMIN_USERNAME, ADMIN_PASSWORD).status_code == 429
+
+
+def test_lock_out_ends_after_the_window(clock, anon):
+    fail_sign_in(anon, ADMIN_USERNAME)
+    clock.now += WINDOW_SECONDS - 1
+    assert login(anon, ADMIN_USERNAME, ADMIN_PASSWORD).status_code == 429
+    clock.now += 1
+    assert login(anon, ADMIN_USERNAME, ADMIN_PASSWORD).status_code == 200
+
+
+def test_success_resets_the_failure_count(anon):
+    for _ in range(2):
+        fail_sign_in(anon, ADMIN_USERNAME, MAX_FAILURES - 1)
+        assert login(anon, ADMIN_USERNAME, ADMIN_PASSWORD).status_code == 200
+
+
+def test_lock_out_leaves_other_users_and_existing_sessions_alone(app, admin, member):
+    fail_sign_in(TestClient(app), "maurizio")
+    assert member.get("/api/auth/me").status_code == 200
+    assert login(TestClient(app), ADMIN_USERNAME, ADMIN_PASSWORD).status_code == 200
+
+
+def test_unknown_and_inactive_users_lock_exactly_like_known_ones(app, admin):
+    user = make_user(admin, "lapsed")
+    admin.patch(f"/api/admin/users/{user['id']}", json={"is_active": False})
+    client = TestClient(app)
+    seen = [
+        [(r.status_code, r.json()) for r in fail_sign_in(client, name, MAX_FAILURES + 1)]
+        for name in (ADMIN_USERNAME, "nobody", "lapsed")
+    ]
+    assert seen[0] == seen[1] == seen[2]
+    assert seen[0][-1][0] == 429
+
+
+def test_the_right_password_for_an_inactive_user_counts_as_a_failure(app, admin):
+    user = make_user(admin, "lapsed")
+    admin.patch(f"/api/admin/users/{user['id']}", json={"is_active": False})
+    codes = [
+        login(TestClient(app), "lapsed", MEMBER_PASSWORD).status_code
+        for _ in range(MAX_FAILURES + 1)
+    ]
+    assert codes == [401] * MAX_FAILURES + [429]
+
+
+def test_each_lock_out_is_audited_once_without_unknown_text(app, clock, anon):
+    fail_sign_in(anon, ADMIN_USERNAME, MAX_FAILURES + 3)
+    fail_sign_in(anon, "typed-a-password-here", MAX_FAILURES + 3)
+    clock.now += WINDOW_SECONDS
+    fail_sign_in(anon, ADMIN_USERNAME)
+    with Session(app.state.engine) as db:
+        rows = db.scalars(
+            select(AuditLog).where(AuditLog.action == "auth.locked").order_by(AuditLog.id)
+        ).all()
+    assert [
+        (row.actor_user_id, row.entity_type, row.entity_id, json.loads(row.detail)) for row in rows
+    ] == [
+        (None, "user", 1, {"username": ADMIN_USERNAME}),
+        (None, "user", None, {"unknown_username": True}),
+        (None, "user", 1, {"username": ADMIN_USERNAME}),
+    ]
+
+
+def test_a_lock_out_that_starts_during_the_password_check_refuses_it(app, anon, monkeypatch):
+    def lock_then_accept(_password, _stored):
+        for _ in range(MAX_FAILURES):
+            app.state.sign_in_limiter.record(ADMIN_USERNAME, accepted=False)
+        return True
+
+    monkeypatch.setattr("app.routers.auth.verify_password", lock_then_accept)
+    response = login(anon, ADMIN_USERNAME, ADMIN_PASSWORD)
+    assert response.status_code == 429
+    assert "set-cookie" not in response.headers
