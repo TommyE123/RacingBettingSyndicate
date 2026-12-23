@@ -103,8 +103,8 @@ test.describe("entering returns", () => {
 				days: ["−£5.00"],
 			});
 			const main = page.getByRole("main");
-			await expect(main.getByText("Syndicate profit").locator("..")).toContainText("+£15.00");
-			await expect(main.getByText("Returns still due").locator("..")).toContainText("1");
+			await expect(main.getByText("Syndicate profit").locator("..")).toHaveText("Syndicate profit+£15.00");
+			await expect(main.getByText("Returns still due").locator("..")).toHaveText("Returns still due1");
 		}
 	);
 
