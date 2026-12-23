@@ -1,3 +1,4 @@
+import time
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 
@@ -78,7 +79,12 @@ def test_tracked_usernames_are_capped_dropping_the_soonest_to_expire(limiter, mo
     assert limiter.is_locked("ann")
 
 
-def test_parallel_failures_lock_exactly_once(limiter):
+def test_parallel_failures_lock_exactly_once():
+    def slow_clock():
+        time.sleep(0.001)  # lets other threads in between reading and writing the count
+        return 0.0
+
+    limiter = SignInLimiter(clock=slow_clock)
     with ThreadPoolExecutor(8) as pool:
         outcomes = Counter(pool.map(lambda _: fail(limiter)[0], range(200)))
     assert outcomes == {

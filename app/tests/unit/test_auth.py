@@ -1,5 +1,6 @@
 import json
 from datetime import timedelta
+from unittest.mock import Mock
 
 import pytest
 from fastapi.testclient import TestClient
@@ -171,6 +172,14 @@ def test_repeated_failures_lock_the_username_even_with_the_right_password(anon):
     assert refused.status_code == 429
     assert refused.json() == {"detail": "Too many attempts. Try again in a few minutes."}
     assert "set-cookie" not in refused.headers
+
+
+def test_a_locked_username_costs_no_password_check(anon, monkeypatch):
+    fail_sign_in(anon, ADMIN_USERNAME)
+    verify = Mock()
+    monkeypatch.setattr("app.routers.auth.verify_password", verify)
+    assert login(anon, ADMIN_USERNAME, ADMIN_PASSWORD).status_code == 429
+    verify.assert_not_called()
 
 
 def test_lock_out_ignores_case_and_spaces_in_the_username(anon):
