@@ -19,6 +19,9 @@ jobs:
   upgrade:
     name: Upgrade gh-aw
     runs-on: ubuntu-latest
+    # A GitHub Environment meant to hold this job's secrets and to allow deployments from main
+    # only. Both are repository settings: until they are made, repository secrets are used.
+    environment: main-only
     permissions:
       contents: read
     steps:

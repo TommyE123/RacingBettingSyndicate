@@ -66,6 +66,9 @@ jobs:
     needs: detect
     if: "${{ needs.detect.outputs.mutable == 'true' && (github.event_name == 'workflow_dispatch' || !startsWith(github.event.head_commit.message, 'chore(main): release')) }}"
     runs-on: ubuntu-latest
+    # A GitHub Environment meant to hold this job's secrets and to allow deployments from main
+    # only. Both are repository settings: until they are made, repository secrets are used.
+    environment: main-only
     timeout-minutes: 60
     # On the job, so a run skipped by the `if` above never takes the group and
     # cannot replace a queued real run.

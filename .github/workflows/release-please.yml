@@ -22,6 +22,9 @@ jobs:
   release-please:
     name: Release Please
     runs-on: ubuntu-latest
+    # A GitHub Environment meant to hold this job's secrets and to allow deployments from main
+    # only. Both are repository settings: until they are made, repository secrets are used.
+    environment: main-only
 
     # No GITHUB_TOKEN permissions: the action authenticates with the
     # RELEASE_PLEASE_TOKEN PAT (explicit `token:` input below), so the
@@ -57,6 +60,7 @@ jobs:
     needs: release-please
     if: needs.release-please.outputs.release_created == 'true'
     runs-on: ubuntu-latest
+    environment: main-only # Docker Hub credentials; see the release-please job
 
     permissions:
       contents: read
@@ -156,6 +160,7 @@ jobs:
     name: Publish ${{ matrix.component }} beta image
     needs: release-please
     runs-on: ubuntu-latest
+    environment: main-only # Docker Hub credentials; see the release-please job
 
     permissions:
       contents: read
