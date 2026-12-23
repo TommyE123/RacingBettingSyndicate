@@ -68,6 +68,16 @@ def test_expired_usernames_are_dropped(limiter, clock):
     assert list(limiter._records) == ["bob"]
 
 
+def test_a_later_lock_out_does_not_keep_other_failures_past_their_window(limiter, clock):
+    fail(limiter, "ann")
+    fail(limiter, "bob", MAX_FAILURES)
+    clock.now = 1
+    fail(limiter, "ann", MAX_FAILURES - 1)
+    clock.now = WINDOW_SECONDS
+    assert limiter.is_locked("ann")
+    assert not limiter.is_locked("bob")
+
+
 def test_tracked_usernames_are_capped_dropping_the_soonest_to_expire(limiter, monkeypatch):
     monkeypatch.setattr(sign_in_limit, "MAX_TRACKED_USERNAMES", 2)
     fail(limiter, "ann")
