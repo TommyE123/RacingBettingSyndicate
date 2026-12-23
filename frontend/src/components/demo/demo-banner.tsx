@@ -113,7 +113,20 @@ export function DemoBanner(): React.JSX.Element {
 						{version ? ` (${version})` : null}
 					</Typography>
 					<Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
-						<ToggleButtonGroup aria-label="View the demo as" exclusive onChange={switchRole} size="small" value={role}>
+						<ToggleButtonGroup
+							aria-label="View the demo as"
+							exclusive
+							onChange={switchRole}
+							size="small"
+							// The bar stays light in dark mode, where the default button text is light too.
+							sx={(theme) =>
+								theme.applyStyles("dark", {
+									"& .MuiToggleButton-root": { borderColor: "rgba(0, 0, 0, 0.23)", color: "inherit" },
+									"& .MuiToggleButton-root.Mui-selected": { bgcolor: "rgba(0, 0, 0, 0.16)", color: "inherit" },
+								})
+							}
+							value={role}
+						>
 							<ToggleButton value="member">Member</ToggleButton>
 							<ToggleButton value="admin">Admin</ToggleButton>
 						</ToggleButtonGroup>

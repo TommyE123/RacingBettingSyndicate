@@ -32,6 +32,8 @@ export function MobileNav({ open, onClose }: MobileNavProps): React.JSX.Element 
 					sx: {
 						...navColors,
 						bgcolor: "var(--mui-palette-neutral-950)",
+						// MUI lightens raised surfaces in dark mode; keep the drawer the same colour as the side nav.
+						backgroundImage: "none",
 						color: "var(--mui-palette-common-white)",
 						maxWidth: "100%",
 						// The drawer is fixed, so the body's safe-area padding doesn't reach it (notch in landscape).

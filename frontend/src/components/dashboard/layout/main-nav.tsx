@@ -18,6 +18,7 @@ import { useUser } from "@/hooks/use-user";
 import { InstallAppButton } from "@/components/core/pwa/install-app-button";
 
 import { MobileNav } from "./mobile-nav";
+import { ThemeToggle } from "./theme-toggle";
 import { UserPopover } from "./user-popover";
 
 export function initials(name: string | undefined): string {
@@ -65,7 +66,7 @@ export function MainNav(): React.JSX.Element {
 							{competition?.name ?? ""}
 						</Typography>
 					</Stack>
-					<Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
+					<Stack direction="row" spacing={{ xs: 1, sm: 2 }} sx={{ alignItems: "center" }}>
 						<InstallAppButton />
 						{isEntered ? (
 							<Button
@@ -84,6 +85,7 @@ export function MainNav(): React.JSX.Element {
 								</Box>
 							</Button>
 						) : null}
+						<ThemeToggle />
 						<IconButton
 							aria-label="Account menu"
 							onClick={userPopover.handleOpen}

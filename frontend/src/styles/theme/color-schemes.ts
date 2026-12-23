@@ -6,12 +6,12 @@ import type { ColorScheme } from "./types";
 export const colorSchemes = {
 	dark: {
 		palette: {
-			action: { disabledBackground: "rgba(0, 0, 0, 0.12)" },
+			action: { disabledBackground: "rgba(255, 255, 255, 0.12)" },
 			background: {
 				default: "var(--mui-palette-neutral-950)",
 				defaultChannel: "9 10 11",
 				paper: "var(--mui-palette-neutral-900)",
-				paperChannel: "19 78 72",
+				paperChannel: "18 21 23",
 				level1: "var(--mui-palette-neutral-800)",
 				level2: "var(--mui-palette-neutral-700)",
 				level3: "var(--mui-palette-neutral-600)",

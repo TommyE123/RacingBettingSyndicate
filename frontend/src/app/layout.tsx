@@ -1,6 +1,7 @@
 import * as React from "react";
 import type { Metadata, Viewport } from "next";
 import dynamic from "next/dynamic";
+import InitColorSchemeScript from "@mui/material/InitColorSchemeScript";
 
 import "@/styles/global.css";
 
@@ -48,8 +49,10 @@ interface LayoutProps {
 
 export default function Layout({ children }: LayoutProps): React.JSX.Element {
 	return (
-		<html lang="en">
+		// The script below adds the light or dark class to <html> before React loads, so the server markup differs.
+		<html lang="en" suppressHydrationWarning>
 			<body>
+				<InitColorSchemeScript attribute="class" />
 				<LocalizationProvider>
 					<UserProvider>
 						<ThemeProvider>

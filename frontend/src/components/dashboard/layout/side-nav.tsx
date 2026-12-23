@@ -27,23 +27,27 @@ export function SideNav(): React.JSX.Element {
 
 	return (
 		<Box
-			sx={{
-				...navColors,
-				bgcolor: "var(--mui-palette-neutral-950)",
-				color: "var(--mui-palette-common-white)",
-				display: { xs: "none", lg: "flex" },
-				flexDirection: "column",
-				height: "100%",
-				left: 0,
-				maxWidth: "100%",
-				overflowY: "auto",
-				position: "fixed",
-				scrollbarWidth: "none",
-				top: 0,
-				width: "var(--SideNav-width)",
-				zIndex: "var(--SideNav-zIndex)",
-				"&::-webkit-scrollbar": { display: "none" },
-			}}
+			sx={[
+				{
+					...navColors,
+					bgcolor: "var(--mui-palette-neutral-950)",
+					color: "var(--mui-palette-common-white)",
+					display: { xs: "none", lg: "flex" },
+					flexDirection: "column",
+					height: "100%",
+					left: 0,
+					maxWidth: "100%",
+					overflowY: "auto",
+					position: "fixed",
+					scrollbarWidth: "none",
+					top: 0,
+					width: "var(--SideNav-width)",
+					zIndex: "var(--SideNav-zIndex)",
+					"&::-webkit-scrollbar": { display: "none" },
+				},
+				// In dark mode the page is as dark as the nav, so draw an edge between them.
+				(theme) => theme.applyStyles("dark", { borderRight: "1px solid var(--mui-palette-divider)" }),
+			]}
 		>
 			<Stack spacing={2} sx={{ p: 3 }}>
 				<Box component={RouterLink} href={paths.home} sx={{ display: "inline-flex", textDecoration: "none" }}>
