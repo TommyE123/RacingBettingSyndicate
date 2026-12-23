@@ -6,6 +6,9 @@ async function expectScheme(page: Page, scheme: "dark" | "light"): Promise<void>
 	await expect(page.locator("html")).toHaveClass(new RegExp(`\\b${scheme}\\b`));
 }
 
+// The service worker would otherwise serve the scripts the no-flash check holds back, out of page.route's reach.
+test.use({ serviceWorkers: "block" });
+
 test.describe("light and dark mode", () => {
 	test("sign-in follows the OS preference until a mode is chosen", { tag: ["@auth"] }, async ({ page }) => {
 		await page.emulateMedia({ colorScheme: "dark" });
