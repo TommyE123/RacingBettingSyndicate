@@ -15,6 +15,7 @@ from app.db import Base, make_engine
 from app.models import Role, User
 from app.routers import admin, auth, bets, competitions, sheets
 from app.security import hash_password
+from app.sign_in_limit import SignInLimiter
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator
@@ -63,6 +64,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(title="Racing Betting Syndicate", lifespan=lifespan)
     app.state.settings = settings
+    app.state.sign_in_limiter = SignInLimiter()
 
     @app.get("/health")
     def health() -> dict[str, str]:

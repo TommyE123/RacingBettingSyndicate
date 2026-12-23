@@ -11,6 +11,7 @@ import { useCompetition } from "@/contexts/competition-context";
 
 const ACTIONS: Record<string, string> = {
 	"auth.login": "Signed in",
+	"auth.locked": "Sign-in locked after failed attempts",
 	"user.bootstrapped": "First admin created",
 	"user.created": "User created",
 	"user.updated": "User changed",

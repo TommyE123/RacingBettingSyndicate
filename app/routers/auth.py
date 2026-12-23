@@ -17,18 +17,41 @@ from app.security import (
     new_session_token,
     verify_password,
 )
+from app.sign_in_limit import Outcome, SignInLimiter
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
+
+
+def _too_many_attempts() -> HTTPException:
+    return HTTPException(
+        status.HTTP_429_TOO_MANY_REQUESTS, "Too many attempts. Try again in a few minutes."
+    )
 
 
 @router.post("/login")
 def login(body: LoginRequest, request: Request, response: Response, db: DbSession) -> UserOut:
     settings = request.app.state.settings
-    user = db.scalar(select(User).where(User.username == body.username.strip().lower()))
+    limiter: SignInLimiter = request.app.state.sign_in_limiter
+    username = body.username.strip().lower()
+    if limiter.is_locked(username):
+        raise _too_many_attempts()
+
+    user = db.scalar(select(User).where(User.username == username))
     password_ok = verify_password(
         body.password, user.password_hash if user else DUMMY_PASSWORD_HASH
     )
-    if user is None or not password_ok or not user.is_active:
+    accepted = user is not None and password_ok and user.is_active
+    outcome = limiter.record(username, accepted=accepted)
+    if outcome is Outcome.REFUSED:
+        raise _too_many_attempts()
+    if outcome is Outcome.LOCKED_NOW:
+        # Unknown usernames are recorded too, so that neither the response nor its timing shows
+        # which exist. The text typed is left out, since it could be a password typed in the
+        # wrong box.
+        detail = {"username": user.username} if user else {"unknown_username": True}
+        audit.record(db, None, "auth.locked", "user", user.id if user else None, **detail)
+        db.commit()
+    if user is None or not accepted:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Wrong username or password")
 
     now = utcnow()
