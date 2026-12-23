@@ -7,6 +7,7 @@ import CardContent from "@mui/material/CardContent";
 import CardHeader from "@mui/material/CardHeader";
 import Grid from "@mui/material/Grid";
 import Stack from "@mui/material/Stack";
+import { useColorScheme } from "@mui/material/styles";
 import ToggleButton from "@mui/material/ToggleButton";
 import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import Typography from "@mui/material/Typography";
@@ -124,6 +125,7 @@ function DailyWinners({ standings }: { standings: Standings }): React.JSX.Elemen
 
 function PositionChart({ standings }: { standings: Standings }): React.JSX.Element {
 	const { competition } = useCompetition();
+	const { colorScheme } = useColorScheme();
 	const [mode, setMode] = React.useState<"profit" | "rank" | "staked">("profit");
 	const days = competition?.days ?? [];
 	const series = standings.rows.map((row) => ({
@@ -138,7 +140,12 @@ function PositionChart({ standings }: { standings: Standings }): React.JSX.Eleme
 		),
 	}));
 	const options: ApexOptions = {
-		chart: { background: "transparent", toolbar: { show: false }, zoom: { enabled: false } },
+		chart: {
+			background: "transparent",
+			foreColor: "var(--mui-palette-text-primary)",
+			toolbar: { show: false },
+			zoom: { enabled: false },
+		},
 		stroke: { curve: "smooth", width: 3 },
 		markers: { size: 4 },
 		legend: { position: "bottom" },
@@ -153,6 +160,8 @@ function PositionChart({ standings }: { standings: Standings }): React.JSX.Eleme
 			},
 		},
 		tooltip: {
+			// Not theme.mode: that also swaps the series colours, so a member's line would change colour with the mode.
+			theme: colorScheme === "dark" ? "dark" : "light",
 			y: {
 				formatter: (value: number) =>
 					mode === "rank"
@@ -162,7 +171,7 @@ function PositionChart({ standings }: { standings: Standings }): React.JSX.Eleme
 							: formatProfit(Math.round(value * 100)),
 			},
 		},
-		theme: { mode: "light" },
+		grid: { borderColor: "var(--mui-palette-divider)" },
 	};
 	return (
 		<Card>

@@ -17,8 +17,8 @@ function CustomThemeProvider({ children }: ThemeProviderProps): React.JSX.Elemen
 
 	return (
 		<EmotionCache options={{ key: "mui" }}>
-			<ThemeProvider disableTransitionOnChange theme={theme} defaultMode="light">
-				<CssBaseline />
+			<ThemeProvider disableTransitionOnChange theme={theme} defaultMode="system">
+				<CssBaseline enableColorScheme />
 				{children}
 			</ThemeProvider>
 		</EmotionCache>
