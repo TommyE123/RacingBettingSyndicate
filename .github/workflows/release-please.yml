@@ -60,7 +60,9 @@ jobs:
     needs: release-please
     if: needs.release-please.outputs.release_created == 'true'
     runs-on: ubuntu-latest
-    environment: main-only # Docker Hub credentials; see the release-please job
+    # See the release-please job. The environment holds the Docker Hub token that can push; pull
+    # request jobs need their own repository-level DOCKERHUB_* secrets, so keep those too.
+    environment: main-only
 
     permissions:
       contents: read
@@ -160,7 +162,9 @@ jobs:
     name: Publish ${{ matrix.component }} beta image
     needs: release-please
     runs-on: ubuntu-latest
-    environment: main-only # Docker Hub credentials; see the release-please job
+    # See the release-please job. The environment holds the Docker Hub token that can push; pull
+    # request jobs need their own repository-level DOCKERHUB_* secrets, so keep those too.
+    environment: main-only
 
     permissions:
       contents: read
