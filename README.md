@@ -2,6 +2,13 @@
 
 Racing tournament betting, league management &amp; results automation platform
 
+## Guides
+
+- [Member guide](docs/user/member-guide.md)
+- [Admin guide](docs/user/admin-guide.md)
+- [How money, budgets and standings are calculated](docs/user/calculations.md)
+- [Developer guide](docs/developer/guide.md)
+
 ## Backend
 
 The FastAPI backend lives in `app/` and stores everything in a SQLite database
