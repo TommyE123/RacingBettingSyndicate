@@ -30,11 +30,9 @@ DISABLE_LINTERS:
   - REPOSITORY_OSV_SCANNER
   - REPOSITORY_SYFT
 
-# Report-only linters (run and report, but never fail the build). ACTION_ZIZMOR runs the
-# auditor persona and stays report-only while findings remain: the main-only workflows'
-# secrets need GitHub Environments. Making Trivy blocking is tracked in #5.
+# Report-only linters (run and report, but never fail the build). Making Trivy blocking is
+# tracked in #5.
 DISABLE_ERRORS_LINTERS:
-  - ACTION_ZIZMOR
   - REPOSITORY_TRIVY
 
 # ---------------------------------------------------------------------------
