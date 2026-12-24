@@ -153,6 +153,27 @@
       "minimumReleaseAge": "7 days",
       "schedule": ["* * * * 6"],
       "updateNotScheduled": false
+    },
+    {
+      "description": "Hold TypeScript below 6.1: typescript-eslint declares typescript >=4.8.4 <6.1.0 and refuses to load on TypeScript 7.0, so ESLint fails. Remove or raise this once a released typescript-eslint accepts a newer TypeScript in its peer range.",
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<6.1.0",
+      "minimumReleaseAge": "7 days"
+    },
+    {
+      "description": "Hold ESLint and @eslint/js below 10: eslint-plugin-react (7.37.5) crashes on ESLint 10, and neither it nor eslint-plugin-import (2.32.0) lists ESLint 10 in its peer range. Remove this once released versions of both do.",
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["eslint", "@eslint/js"],
+      "allowedVersions": "<10",
+      "minimumReleaseAge": "7 days"
+    },
+    {
+      "description": "Hold eslint-plugin-unicorn below 66, the first version that requires ESLint >=10.4. Remove this together with the ESLint rule above; frontend/eslint.config.mjs will also need to stop using the flat/recommended config, which later versions removed.",
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["eslint-plugin-unicorn"],
+      "allowedVersions": "<66",
+      "minimumReleaseAge": "7 days"
     }
   ]
 }
