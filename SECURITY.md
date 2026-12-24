@@ -50,6 +50,6 @@ Out of scope:
   tools float to the latest release, and the tools bundled with MegaLinter are fixed by the
   pinned MegaLinter release. None of it ships in the images.
 * advisories in third-party dependencies that have no effect on RacingBettingSyndicate.
-  Dependencies are updated by Renovate, and MegaLinter runs Trivy in CI (report-only for now,
-  see issue #5). Please report a dependency problem only if you can show it is exploitable
-  through RacingBettingSyndicate.
+  Dependencies are updated by Renovate, and MegaLinter runs Trivy in CI, which fails the build on
+  the vulnerabilities it finds in the runtime dependencies. Please report a dependency problem only
+  if you can show it is exploitable through RacingBettingSyndicate.
