@@ -80,5 +80,10 @@ export default [
 		},
 	},
 	...compat.extends("plugin:react-hooks/recommended"),
-	...compat.config(pluginNext.configs.recommended),
+	// Registered directly, not through FlatCompat: `configs.recommended` is a legacy
+	// config up to v15 and a flat one from v16, but `rules` is the same key in both.
+	{
+		plugins: { "@next/next": pluginNext },
+		rules: pluginNext.configs.recommended.rules,
+	},
 ];
