@@ -6,3 +6,8 @@ allowBuilds:
   sharp: false
   unrs-resolver: false
   "@parcel/watcher": false
+# Next 15 pins postcss to exactly 8.4.31, which has known vulnerabilities fixed in 8.5.23, so a
+# lockfile refresh alone can't move it. Remove this once the installed Next asks for 8.5.23 or
+# later itself (check with `pnpm view next@<version> dependencies.postcss`). See #5.
+overrides:
+  "next>postcss": ^8.5.23

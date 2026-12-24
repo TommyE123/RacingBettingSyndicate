@@ -32,10 +32,9 @@ DISABLE_LINTERS:
 
 # Report-only linters (run and report, but never fail the build). ACTION_ZIZMOR runs the
 # auditor persona and stays report-only while findings remain: the main-only workflows'
-# secrets need GitHub Environments. Making Trivy blocking is tracked in #5.
+# secrets need GitHub Environments.
 DISABLE_ERRORS_LINTERS:
   - ACTION_ZIZMOR
-  - REPOSITORY_TRIVY
 
 # ---------------------------------------------------------------------------
 # Global MegaLinter configuration
