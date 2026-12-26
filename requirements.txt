@@ -1,4 +1,4 @@
 # Backend (FastAPI) runtime dependencies.
-fastapi==0.163.1
+fastapi==0.168.3
 uvicorn==0.56.0
 SQLAlchemy==2.1.10
